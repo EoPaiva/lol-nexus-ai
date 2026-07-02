@@ -7,6 +7,7 @@ import { SLASH_COMMANDS } from './commands/slash-command.interface';
 import { DiscordClientService } from './discord-client.service';
 import { DISCORD_CLIENT } from './discord.constants';
 import { InteractionHandlerService } from './interaction-handler.service';
+import { EmbedFactory } from './ui/embed-factory';
 
 @Module({
   providers: [
@@ -14,6 +15,7 @@ import { InteractionHandlerService } from './interaction-handler.service';
       provide: DISCORD_CLIENT,
       useFactory: (): Client => new Client({ intents: [GatewayIntentBits.Guilds] }),
     },
+    EmbedFactory,
     PingCommand,
     {
       provide: SLASH_COMMANDS,
