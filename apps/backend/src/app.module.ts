@@ -1,12 +1,13 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AppConfigModule } from './config/app-config.module';
+import { HealthModule } from './health/health.module';
 import { CorrelationIdMiddleware } from './logger/correlation-id.middleware';
 import { LoggerModule } from './logger/logger.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
-  imports: [AppConfigModule, LoggerModule, PrismaModule, UsersModule],
+  imports: [AppConfigModule, LoggerModule, PrismaModule, UsersModule, HealthModule],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
