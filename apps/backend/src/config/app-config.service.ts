@@ -32,6 +32,11 @@ export class AppConfigService {
     return value === '' ? undefined : value;
   }
 
+  get discordGuildId(): string | undefined {
+    const value = this.config.get('DISCORD_GUILD_ID', { infer: true });
+    return value === '' ? undefined : value;
+  }
+
   get isProduction(): boolean {
     return this.nodeEnv === 'production';
   }

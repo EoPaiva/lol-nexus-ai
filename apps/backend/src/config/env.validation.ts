@@ -7,6 +7,7 @@ export interface EnvVars {
   REDIS_URL: string;
   RIOT_API_KEY?: string;
   DISCORD_TOKEN?: string;
+  DISCORD_GUILD_ID?: string;
 }
 
 export const envValidationSchema = Joi.object<EnvVars, true>({
@@ -21,4 +22,5 @@ export const envValidationSchema = Joi.object<EnvVars, true>({
   // Opcionais na Fase 1A; tornam-se obrigatórios nos planos 1B/1C.
   RIOT_API_KEY: Joi.string().allow('').optional(),
   DISCORD_TOKEN: Joi.string().allow('').optional(),
+  DISCORD_GUILD_ID: Joi.string().allow('').optional(),
 });
