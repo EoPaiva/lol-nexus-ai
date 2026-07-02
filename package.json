@@ -1,0 +1,7 @@
+{
+  "name": "lol-nexus-ai",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@11.1.3"
+}
