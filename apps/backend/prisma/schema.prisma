@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Region {
+  BR1
+  NA1
+  EUW1
+  EUN1
+  KR
+  JP1
+  LA1
+  LA2
+  OC1
+  TR1
+  RU
+}
+
+model User {
+  id           String        @id @default(uuid())
+  discordId    String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+  riotAccounts RiotAccount[]
+
+  @@index([deletedAt])
+}
+
+model RiotAccount {
+  id           String             @id @default(uuid())
+  userId       String
+  user         User               @relation(fields: [userId], references: [id])
+  puuid        String             @unique
+  gameName     String
+  tagLine      String
+  region       Region
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  deletedAt    DateTime?
+  participants MatchParticipant[]
+
+  @@index([userId])
+  @@index([deletedAt])
+}
+
+model Match {
+  id           String             @id // id da Riot, ex.: "BR1_1234567890"
+  queueId      Int
+  gameCreation DateTime
+  gameDuration Int // segundos
+  gameVersion  String
+  rawData      Json
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  deletedAt    DateTime?
+  participants MatchParticipant[]
+
+  @@index([gameCreation])
+  @@index([queueId])
+}
+
+model MatchParticipant {
+  id                     String       @id @default(uuid())
+  matchId                String
+  match                  Match        @relation(fields: [matchId], references: [id])
+  riotAccountId          String?
+  riotAccount            RiotAccount? @relation(fields: [riotAccountId], references: [id])
+  puuid                  String
+  championId             Int
+  championName           String
+  teamId                 Int
+  lane                   String
+  win                    Boolean
+  kills                  Int
+  deaths                 Int
+  assists                Int
+  cs                     Int
+  goldEarned             Int
+  visionScore            Int
+  totalDamageToChampions Int
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+  deletedAt              DateTime?
+
+  @@unique([matchId, puuid])
+  @@index([puuid])
+  @@index([riotAccountId])
+}
