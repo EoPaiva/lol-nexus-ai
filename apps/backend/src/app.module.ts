@@ -1,7 +1,13 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AppConfigModule } from './config/app-config.module';
+import { CorrelationIdMiddleware } from './logger/correlation-id.middleware';
+import { LoggerModule } from './logger/logger.module';
 
 @Module({
-  imports: [AppConfigModule],
+  imports: [AppConfigModule, LoggerModule],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(CorrelationIdMiddleware).forRoutes('{*splat}');
+  }
+}
