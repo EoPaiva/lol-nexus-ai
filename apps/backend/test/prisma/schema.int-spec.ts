@@ -1,11 +1,22 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { AppConfigModule } from '../../src/config/app-config.module';
+import { PrismaModule } from '../../src/prisma/prisma.module';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
 describe('Schema Prisma (integração)', () => {
+  let moduleRef: TestingModule;
   let prisma: PrismaService;
 
   beforeAll(async () => {
-    prisma = new PrismaService();
-    await prisma.$connect();
+    moduleRef = await Test.createTestingModule({
+      imports: [AppConfigModule, PrismaModule],
+    }).compile();
+    await moduleRef.init();
+    prisma = moduleRef.get(PrismaService);
+  });
+
+  afterAll(async () => {
+    await moduleRef.close();
   });
 
   afterEach(async () => {
@@ -13,10 +24,6 @@ describe('Schema Prisma (integração)', () => {
     await prisma.match.deleteMany();
     await prisma.riotAccount.deleteMany();
     await prisma.user.deleteMany();
-  });
-
-  afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   it('cria usuário com conta Riot vinculada', async () => {

@@ -25,4 +25,11 @@ describe('GET /health (e2e)', () => {
     expect(res.body.details.database.status).toBe('up');
     expect(res.body.details.redis.status).toBe('up');
   });
+
+  it('devolve o header x-correlation-id', async () => {
+    const res = await request(app.getHttpServer()).get('/health');
+    expect(res.headers['x-correlation-id']).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+  });
 });

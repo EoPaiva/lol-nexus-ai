@@ -30,4 +30,12 @@ describe('envValidationSchema', () => {
     expect(value.NODE_ENV).toBe('development');
     expect(value.PORT).toBe(3000);
   });
+
+  it('rejeita REDIS_URL que não seja redis/rediss', () => {
+    const { error } = envValidationSchema.validate({
+      ...validEnv,
+      REDIS_URL: 'http://localhost:6379',
+    });
+    expect(error?.message).toContain('REDIS_URL');
+  });
 });

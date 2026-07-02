@@ -1,23 +1,30 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { AppConfigModule } from '../../src/config/app-config.module';
+import { PrismaModule } from '../../src/prisma/prisma.module';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { UserRepository } from '../../src/users/user.repository';
 
 describe('UserRepository (integração)', () => {
+  let moduleRef: TestingModule;
   let prisma: PrismaService;
   let repository: UserRepository;
 
   beforeAll(async () => {
-    prisma = new PrismaService();
-    await prisma.$connect();
+    moduleRef = await Test.createTestingModule({
+      imports: [AppConfigModule, PrismaModule],
+    }).compile();
+    await moduleRef.init();
+    prisma = moduleRef.get(PrismaService);
     repository = new UserRepository(prisma);
+  });
+
+  afterAll(async () => {
+    await moduleRef.close();
   });
 
   afterEach(async () => {
     await prisma.riotAccount.deleteMany();
     await prisma.user.deleteMany();
-  });
-
-  afterAll(async () => {
-    await prisma.$disconnect();
   });
 
   it('cria e encontra usuário por discordId', async () => {
