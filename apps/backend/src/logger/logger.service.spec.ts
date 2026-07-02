@@ -21,7 +21,7 @@ describe('LoggerService', () => {
         lines.push(msg);
       },
     };
-    logger = new LoggerService(pino({ level: 'debug' }, stream));
+    logger = new LoggerService(pino({ level: 'debug', serializers: { err: pino.stdSerializers.err } }, stream));
   });
 
   const lastLine = (): LogLine => JSON.parse(lines[lines.length - 1]) as LogLine;
@@ -59,5 +59,26 @@ describe('LoggerService', () => {
 
     const levels = lines.map((line) => (JSON.parse(line) as LogLine).level);
     expect(levels).toEqual([20, 30, 40, 50, 60]);
+  });
+
+  it('meta não sobrescreve context nem correlationId', () => {
+    correlationStorage.run({ correlationId: 'real-id' }, () => {
+      logger.info('msg', 'RealCtx', { correlationId: 'falso', context: 'falso' });
+    });
+    const entry = lastLine();
+    expect(entry.correlationId).toBe('real-id');
+    expect(entry.context).toBe('RealCtx');
+  });
+
+  it('preserva context vindo do meta quando o parâmetro é omitido', () => {
+    logger.info('msg', undefined, { context: 'DoMeta' });
+    expect(lastLine().context).toBe('DoMeta');
+  });
+
+  it('serializa meta.err como objeto com message e stack', () => {
+    logger.error('falha', 'Ctx', { err: new Error('boom') });
+    const raw = JSON.parse(lines[lines.length - 1]) as { err?: { message: string; stack?: string } };
+    expect(raw.err?.message).toBe('boom');
+    expect(raw.err?.stack).toBeDefined();
   });
 });

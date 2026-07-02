@@ -58,4 +58,17 @@ describe('CorrelationIdMiddleware', () => {
     expect(setHeader).toHaveBeenCalledWith('x-correlation-id', storedCorrelationId);
     expect(next).toHaveBeenCalledTimes(1);
   });
+
+  it('descarta header acima de 128 caracteres e gera UUID novo', () => {
+    const longId = 'a'.repeat(200);
+    let stored: string | undefined;
+    const req = { header: () => longId } as unknown as Request;
+    const setHeader = jest.fn();
+    const res = { setHeader } as unknown as Response;
+    middleware.use(req, res, () => {
+      stored = correlationStorage.getStore()?.correlationId;
+    });
+    expect(stored).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+    expect(stored).not.toBe(longId);
+  });
 });

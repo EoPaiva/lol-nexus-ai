@@ -36,7 +36,14 @@ export class LoggerService {
     context?: string,
     meta?: Record<string, unknown>,
   ): void {
+    const record: Record<string, unknown> = { ...meta };
+    if (context !== undefined) {
+      record.context = context;
+    }
     const correlationId = correlationStorage.getStore()?.correlationId;
-    this.pino[level]({ context, correlationId, ...meta }, message);
+    if (correlationId !== undefined) {
+      record.correlationId = correlationId;
+    }
+    this.pino[level](record, message);
   }
 }
