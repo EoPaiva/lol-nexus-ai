@@ -49,4 +49,15 @@ describe('LoggerService', () => {
     logger.fatal('f');
     expect(lines).toHaveLength(5);
   });
+
+  it('emite o nível numérico correto do pino para cada método', () => {
+    logger.debug('d');
+    logger.info('i');
+    logger.warn('w');
+    logger.error('e');
+    logger.fatal('f');
+
+    const levels = lines.map((line) => (JSON.parse(line) as LogLine).level);
+    expect(levels).toEqual([20, 30, 40, 50, 60]);
+  });
 });
