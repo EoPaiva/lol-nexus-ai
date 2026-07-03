@@ -51,4 +51,34 @@ describe('RiotAccountRepository', () => {
       data: { deletedAt: expect.any(Date), puuid: 'deleted:ra1:p1' },
     });
   });
+
+  it('findAllActive returns all active riot accounts (deletedAt is null)', async () => {
+    const mockAccounts = [
+      { id: 'ra1', puuid: 'puuid1', userId: 'u1', gameName: 'Player1', tagLine: 'NA1', region: Region.BR1, createdAt: new Date(), updatedAt: new Date(), deletedAt: null },
+      { id: 'ra2', puuid: 'puuid2', userId: 'u2', gameName: 'Player2', tagLine: 'NA2', region: Region.NA1, createdAt: new Date(), updatedAt: new Date(), deletedAt: null },
+    ];
+    const findMany = jest.fn().mockResolvedValue(mockAccounts);
+    const prisma = {
+      riotAccount: { create: jest.fn(), findFirst: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany },
+    } as unknown as PrismaService;
+    const repo = new RiotAccountRepository(prisma);
+
+    const result = await repo.findAllActive();
+
+    expect(findMany).toHaveBeenCalledWith({ where: { deletedAt: null } });
+    expect(result).toEqual(mockAccounts);
+  });
+
+  it('findAllActive returns empty array when no active accounts exist', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const prisma = {
+      riotAccount: { create: jest.fn(), findFirst: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany },
+    } as unknown as PrismaService;
+    const repo = new RiotAccountRepository(prisma);
+
+    const result = await repo.findAllActive();
+
+    expect(findMany).toHaveBeenCalledWith({ where: { deletedAt: null } });
+    expect(result).toEqual([]);
+  });
 });

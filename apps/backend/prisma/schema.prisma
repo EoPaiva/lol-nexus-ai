@@ -33,17 +33,18 @@ model User {
 }
 
 model RiotAccount {
-  id           String             @id @default(uuid())
-  userId       String
-  user         User               @relation(fields: [userId], references: [id])
-  puuid        String             @unique
-  gameName     String
-  tagLine      String
-  region       Region
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
-  deletedAt    DateTime?
-  participants MatchParticipant[]
+  id            String             @id @default(uuid())
+  userId        String
+  user          User               @relation(fields: [userId], references: [id])
+  puuid         String             @unique
+  gameName      String
+  tagLine       String
+  region        Region
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  deletedAt     DateTime?
+  participants  MatchParticipant[]
+  rankedEntries RankedEntry[]
 
   @@index([userId])
   @@index([deletedAt])
@@ -91,4 +92,22 @@ model MatchParticipant {
   @@unique([matchId, puuid])
   @@index([puuid])
   @@index([riotAccountId])
+}
+
+model RankedEntry {
+  id            String      @id @default(uuid())
+  riotAccountId String
+  riotAccount   RiotAccount @relation(fields: [riotAccountId], references: [id])
+  queueType     String
+  tier          String
+  rank          String
+  leaguePoints  Int
+  wins          Int
+  losses        Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  deletedAt     DateTime?
+
+  @@unique([riotAccountId, queueType])
+  @@index([deletedAt])
 }

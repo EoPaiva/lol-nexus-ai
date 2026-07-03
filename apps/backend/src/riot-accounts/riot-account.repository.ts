@@ -25,4 +25,8 @@ export class RiotAccountRepository {
       data: { deletedAt: new Date(), puuid: `deleted:${id}:${current.puuid}` },
     });
   }
+
+  findAllActive(): Promise<RiotAccount[]> {
+    return this.prisma.riotAccount.findMany({ where: { deletedAt: null } });
+  }
 }
