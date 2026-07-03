@@ -18,7 +18,11 @@ export class UserRepository {
     return this.prisma.user.findFirst({ where: { id, deletedAt: null } });
   }
 
-  softDelete(id: string): Promise<User> {
-    return this.prisma.user.update({ where: { id }, data: { deletedAt: new Date() } });
+  async softDelete(id: string): Promise<User> {
+    const current = await this.prisma.user.findUniqueOrThrow({ where: { id } });
+    return this.prisma.user.update({
+      where: { id },
+      data: { deletedAt: new Date(), discordId: `deleted:${id}:${current.discordId}` },
+    });
   }
 }
