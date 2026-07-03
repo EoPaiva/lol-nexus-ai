@@ -1,0 +1,672 @@
+#######################################################################
+########################## PROMPTS 121–140 #############################
+###################### DISCORD ENTERPRISE ##############################
+#######################################################################
+
+# PROMPT 121
+AI COACH CHAT
+
+Criar um chat inteligente dentro do Discord.
+
+Permitir conversar naturalmente.
+
+A IA deverá lembrar:
+
+• histórico
+• metas
+• campeão favorito
+• erros recorrentes
+• estilo de jogo
+• elo
+• patch
+
+Nunca perder contexto.
+
+------------------------------------------
+
+# PROMPT 122
+
+MEMORY CONTEXT ENGINE
+
+Criar Context Builder.
+
+Montar automaticamente contexto para LLM.
+
+Selecionar apenas informações relevantes.
+
+Aplicar compressão.
+
+Controlar Tokens.
+
+------------------------------------------
+
+# PROMPT 123
+
+CONVERSATION ENGINE
+
+Criar gerenciamento completo das conversas.
+
+Persistência.
+
+Resumo automático.
+
+Memória curta.
+
+Memória longa.
+
+------------------------------------------
+
+# PROMPT 124
+
+SMART CONTEXT
+
+Selecionar automaticamente.
+
+Últimas partidas.
+
+Últimos erros.
+
+Últimas recomendações.
+
+Patch.
+
+Campeão.
+
+Objetivos.
+
+------------------------------------------
+
+# PROMPT 125
+
+PERSONALITY ENGINE
+
+Criar personalidade.
+
+Coach.
+
+Mentor.
+
+Analista.
+
+Professor.
+
+Amigável.
+
+Profissional.
+
+Selecionável.
+
+------------------------------------------
+
+# PROMPT 126
+
+DISCORD UI ENGINE
+
+Criar interface premium.
+
+Embeds.
+
+Botões.
+
+Menus.
+
+Dropdown.
+
+Paginação.
+
+Cards.
+
+Navegação.
+
+------------------------------------------
+
+# PROMPT 127
+
+INTERACTION ENGINE
+
+Criar central de interações.
+
+Slash.
+
+Buttons.
+
+Menus.
+
+Autocomplete.
+
+Modal.
+
+Context Menu.
+
+------------------------------------------
+
+# PROMPT 128
+
+COMMAND ENGINE
+
+Criar arquitetura.
+
+Commands.
+
+Subcommands.
+
+Groups.
+
+Permissions.
+
+Cooldown.
+
+Localization.
+
+------------------------------------------
+
+# PROMPT 129
+
+NAVIGATION ENGINE
+
+Criar sistema.
+
+Página inicial.
+
+Voltar.
+
+Próximo.
+
+Atualizar.
+
+Pesquisar.
+
+Favoritos.
+
+------------------------------------------
+
+# PROMPT 130
+
+HOME DASHBOARD
+
+Criar Home Premium.
+
+Resumo.
+
+Coach.
+
+Rank.
+
+Histórico.
+
+Metas.
+
+Alertas.
+
+------------------------------------------
+
+# PROMPT 131
+
+SMART EMBEDS
+
+Criar Embed Factory 2.0.
+
+Animações.
+
+Ícones.
+
+Barras.
+
+Cards.
+
+Layout automático.
+
+------------------------------------------
+
+# PROMPT 132
+
+PROGRESS BAR ENGINE
+
+Criar barras.
+
+XP.
+
+MMR.
+
+Rank.
+
+Farm.
+
+Objetivos.
+
+Treino.
+
+------------------------------------------
+
+# PROMPT 133
+
+BADGE ENGINE
+
+Criar badges.
+
+Rank.
+
+Temporada.
+
+Eventos.
+
+Premium.
+
+Staff.
+
+Coach.
+
+------------------------------------------
+
+# PROMPT 134
+
+THEME ENGINE 2.0
+
+Criar temas.
+
+Cyber.
+
+League.
+
+Minimal.
+
+Dark.
+
+Light.
+
+Premium.
+
+------------------------------------------
+
+# PROMPT 135
+
+LIVE STATUS ENGINE
+
+Mostrar.
+
+Jogando.
+
+Offline.
+
+Em fila.
+
+Na seleção.
+
+Última partida.
+
+------------------------------------------
+
+# PROMPT 136
+
+RICH NOTIFICATION ENGINE
+
+Criar notificações.
+
+Embeds Premium.
+
+Botões.
+
+Links.
+
+Gráficos.
+
+Coach.
+
+------------------------------------------
+
+# PROMPT 137
+
+DISCORD SETTINGS
+
+Criar painel.
+
+Idioma.
+
+Tema.
+
+Canal.
+
+Alertas.
+
+Privacidade.
+
+Premium.
+
+------------------------------------------
+
+# PROMPT 138
+
+SERVER SETTINGS
+
+Criar configuração.
+
+Logs.
+
+Canal.
+
+Permissões.
+
+Premium.
+
+Automações.
+
+------------------------------------------
+
+# PROMPT 139
+
+MODERATION SUPPORT
+
+Criar ferramentas.
+
+Logs.
+
+Auditoria.
+
+Controle.
+
+Rate Limit.
+
+Spam.
+
+------------------------------------------
+
+# PROMPT 140
+
+QA DISCORD
+
+Executar revisão.
+
+UI.
+
+UX.
+
+Performance.
+
+Segurança.
+
+Componentes.
+
+Embeds.
+
+Commands.
+
+#######################################################################
+########################## PROMPTS 141–160 #############################
+########################## COMMUNITY ##################################
+#######################################################################
+
+# PROMPT 141
+
+FRIEND ENGINE
+
+Criar amizades.
+
+Comparações.
+
+Histórico.
+
+Ranking.
+
+------------------------------------------
+
+# PROMPT 142
+
+TEAM ENGINE
+
+Criar equipes.
+
+Capitão.
+
+Membros.
+
+Convites.
+
+Estatísticas.
+
+------------------------------------------
+
+# PROMPT 143
+
+CLAN ENGINE
+
+Criar clãs.
+
+XP.
+
+Ranking.
+
+Objetivos.
+
+------------------------------------------
+
+# PROMPT 144
+
+TOURNAMENT ENGINE
+
+Criar torneios.
+
+Chaves.
+
+Ranking.
+
+Resultados.
+
+------------------------------------------
+
+# PROMPT 145
+
+SCRIM ENGINE
+
+Criar suporte.
+
+Treinos.
+
+Resultados.
+
+Agenda.
+
+------------------------------------------
+
+# PROMPT 146
+
+LEADERBOARD 2.0
+
+Global.
+
+Servidor.
+
+Clã.
+
+Campeão.
+
+Lane.
+
+------------------------------------------
+
+# PROMPT 147
+
+SOCIAL FEED
+
+Criar feed.
+
+Vitórias.
+
+Recordes.
+
+Promoções.
+
+Conquistas.
+
+------------------------------------------
+
+# PROMPT 148
+
+EVENT ENGINE
+
+Eventos.
+
+Missões.
+
+Desafios.
+
+Temporadas.
+
+------------------------------------------
+
+# PROMPT 149
+
+COMMUNITY NEWS
+
+Criar notícias.
+
+Patch.
+
+Meta.
+
+Eventos.
+
+------------------------------------------
+
+# PROMPT 150
+
+COMMUNITY QA
+
+Executar revisão.
+
+#######################################################################
+########################## PROMPTS 151–160 #############################
+########################## GAMIFICATION ###############################
+#######################################################################
+
+# PROMPT 151
+
+XP ENGINE
+
+Criar XP.
+
+Conta.
+
+Temporada.
+
+Servidor.
+
+------------------------------------------
+
+# PROMPT 152
+
+LEVEL ENGINE
+
+Criar níveis.
+
+Progressão.
+
+Prestígio.
+
+------------------------------------------
+
+# PROMPT 153
+
+BATTLE PASS
+
+Criar sistema.
+
+Missões.
+
+XP.
+
+Recompensas.
+
+------------------------------------------
+
+# PROMPT 154
+
+REWARD ENGINE
+
+Criar recompensas.
+
+Badges.
+
+Títulos.
+
+Moedas.
+
+------------------------------------------
+
+# PROMPT 155
+
+STORE ENGINE
+
+Criar loja.
+
+Temas.
+
+Itens.
+
+Premium.
+
+------------------------------------------
+
+# PROMPT 156
+
+TITLE ENGINE
+
+Criar títulos.
+
+Colecionáveis.
+
+------------------------------------------
+
+# PROMPT 157
+
+COLLECTION ENGINE
+
+Coleções.
+
+Campeões.
+
+Eventos.
+
+------------------------------------------
+
+# PROMPT 158
+
+SEASON ENGINE
+
+Criar temporadas.
+
+Reset.
+
+Histórico.
+
+------------------------------------------
+
+# PROMPT 159
+
+ACHIEVEMENT 2.0
+
+Criar conquistas avançadas.
+
+------------------------------------------
+
+# PROMPT 160
+
+QA GAMIFICATION
+
+Executar revisão completa.
+
+#######################################################################
+
+REGRAS GERAIS
+
+• Nunca quebrar funcionalidades.
+• Nunca remover código funcional.
+• Atualizar documentação.
+• Atualizar testes.
+• Atualizar ADR.
+• Atualizar RFC.
+• Utilizar arquitetura modular.
+• Pensar em escalabilidade.
+• Pensar em segurança.
+• Pensar em UX.
+• Executar QA completo antes de concluir qualquer entrega.
+#######################################################################

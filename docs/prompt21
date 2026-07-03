@@ -1,0 +1,586 @@
+# PROMPT 021
+# DATABASE FOUNDATION
+
+Objetivo
+
+Criar toda modelagem inicial do banco.
+
+Criar entidades:
+
+Users
+
+Guilds
+
+GuildMembers
+
+DiscordAccounts
+
+RiotAccounts
+
+Matches
+
+MatchParticipants
+
+TimelineEvents
+
+RankedHistory
+
+ChampionMastery
+
+PlayerStatistics
+
+PlayerSeason
+
+Challenges
+
+Achievements
+
+Notifications
+
+Settings
+
+AuditLogs
+
+Memory
+
+Knowledge
+
+PromptHistory
+
+FeatureFlags
+
+Jobs
+
+Todos os relacionamentos deverão possuir FK.
+
+Criar índices.
+
+Criar Unique Constraints.
+
+Criar Soft Delete.
+
+Criar timestamps.
+
+Executar revisão completa.
+
+-----------------------------------------
+
+# PROMPT 022
+
+Criar Prisma Schema completo.
+
+Separar models.
+
+Utilizar enums.
+
+Criar migrations.
+
+Criar seeds.
+
+Criar documentação automática.
+
+Executar validação.
+
+-----------------------------------------
+
+# PROMPT 023
+
+Criar Repository Pattern.
+
+Nenhum Service poderá acessar Prisma diretamente.
+
+Criar:
+
+BaseRepository
+
+GenericRepository
+
+Transactions
+
+Pagination
+
+Sorting
+
+Filtering
+
+Executar QA.
+
+-----------------------------------------
+
+# PROMPT 024
+
+Criar Cache Layer.
+
+Implementar Redis.
+
+Criar:
+
+CacheService
+
+CacheKeys
+
+TTL
+
+Invalidation
+
+Memory Cache
+
+Distributed Cache
+
+Preparar arquitetura para milhões de registros.
+
+-----------------------------------------
+
+# PROMPT 025
+
+Criar Queue System.
+
+Utilizar BullMQ.
+
+Filas:
+
+riot-sync
+
+match-import
+
+timeline-import
+
+statistics
+
+coach
+
+notifications
+
+dashboard
+
+cleanup
+
+backup
+
+Executar testes.
+
+-----------------------------------------
+
+# PROMPT 026
+
+Criar Notification Engine.
+
+Permitir:
+
+Discord
+
+Dashboard
+
+Email
+
+Push
+
+Webhook
+
+Criar arquitetura desacoplada.
+
+-----------------------------------------
+
+# PROMPT 027
+
+Criar Scheduler Global.
+
+Executar tarefas automáticas.
+
+Implementar:
+
+cron
+
+retry
+
+backoff
+
+prioridade
+
+cancelamento
+
+health check
+
+-----------------------------------------
+
+# PROMPT 028
+
+Criar Riot Account Module.
+
+Fluxo:
+
+Riot ID
+
+↓
+
+PUUID
+
+↓
+
+Validação
+
+↓
+
+Persistência
+
+↓
+
+Atualização automática
+
+↓
+
+Histórico
+
+Executar QA.
+
+-----------------------------------------
+
+# PROMPT 029
+
+Criar Riot Gateway.
+
+Implementar:
+
+API Client
+
+Retry
+
+Rate Limit
+
+Region Router
+
+Request Queue
+
+Health
+
+Circuit Breaker
+
+Observabilidade.
+
+-----------------------------------------
+
+# PROMPT 030
+
+Criar Match Discovery.
+
+Objetivo:
+
+Encontrar automaticamente partidas novas.
+
+Evitar consultas duplicadas.
+
+Controlar cooldown.
+
+Utilizar cache.
+
+Executar testes.
+
+-----------------------------------------
+
+# PROMPT 031
+
+Criar Match Importer.
+
+Baixar:
+
+Match
+
+Timeline
+
+Ranked
+
+Champion Mastery
+
+League Entries
+
+Persistir dados.
+
+Executar validação.
+
+-----------------------------------------
+
+# PROMPT 032
+
+Criar Timeline Engine.
+
+Interpretar todos eventos.
+
+Kills
+
+Deaths
+
+Objectives
+
+Gold
+
+XP
+
+Structures
+
+Vision
+
+Executar normalização.
+
+-----------------------------------------
+
+# PROMPT 033
+
+Criar Statistics Engine.
+
+Calcular:
+
+KDA
+
+CS/min
+
+Gold/min
+
+Vision Score
+
+Damage
+
+KP
+
+Tower Damage
+
+Objective Score
+
+Consistency
+
+Comparar histórico.
+
+-----------------------------------------
+
+# PROMPT 034
+
+Criar Estimated MMR Engine.
+
+Nunca chamar de MMR oficial.
+
+Criar algoritmo baseado em:
+
+Consistência
+
+Adversários
+
+Desempenho
+
+Winrate
+
+Histórico
+
+Evolução
+
+Documentar metodologia.
+
+-----------------------------------------
+
+# PROMPT 035
+
+Criar Champion Analytics.
+
+Para cada campeão calcular:
+
+Win Rate
+
+Pick Rate
+
+Ban Rate
+
+Average KDA
+
+Average CS
+
+Average Vision
+
+Average Gold
+
+Average Damage
+
+Matchups
+
+Power Spikes
+
+-----------------------------------------
+
+# PROMPT 036
+
+Criar Patch Engine.
+
+Atualizar automaticamente.
+
+Baixar:
+
+Campeões
+
+Itens
+
+Runas
+
+Summoners
+
+Queues
+
+Versões
+
+Persistir.
+
+-----------------------------------------
+
+# PROMPT 037
+
+Criar Knowledge Engine.
+
+Criar base própria contendo:
+
+Campeões
+
+Itens
+
+Builds
+
+Runas
+
+Counters
+
+Sinergias
+
+Escalamento
+
+Objetivos
+
+Meta
+
+Patches
+
+Utilizar versionamento.
+
+-----------------------------------------
+
+# PROMPT 038
+
+Criar Memory Engine.
+
+Criar:
+
+Long Memory
+
+Short Memory
+
+Pattern Memory
+
+Conversation Memory
+
+Season Memory
+
+Behavior Memory
+
+Nunca perder contexto do jogador.
+
+-----------------------------------------
+
+# PROMPT 039
+
+Criar Prompt Builder.
+
+Nunca montar prompts manualmente.
+
+Criar:
+
+Context Builder
+
+Prompt Templates
+
+Prompt Versioning
+
+Prompt Compression
+
+Prompt History
+
+Executar QA.
+
+-----------------------------------------
+
+# PROMPT 040
+
+Criar AI Coach.
+
+Objetivo:
+
+Explicar partidas.
+
+Gerar:
+
+Resumo
+
+Erros
+
+Acertos
+
+Plano semanal
+
+Plano diário
+
+Objetivos
+
+Narrativa
+
+Próximos passos
+
+Nunca responder apenas com estatísticas.
+
+Sempre explicar.
+
+Sempre comparar com histórico.
+
+Sempre utilizar memória.
+
+Executar revisão completa.
+
+#########################################
+
+REGRAS GLOBAIS PARA TODOS OS PROMPTS
+
+Nunca quebrar funcionalidades existentes.
+
+Sempre revisar impacto da alteração.
+
+Executar testes unitários.
+
+Executar testes de integração.
+
+Executar QA Senior.
+
+Atualizar documentação.
+
+Atualizar ADR caso necessário.
+
+Atualizar RFC caso necessário.
+
+Nunca utilizar any.
+
+Nunca utilizar console.log.
+
+Sempre utilizar LoggerService.
+
+Sempre utilizar ConfigService.
+
+Sempre utilizar Repository Pattern.
+
+Sempre utilizar DTOs.
+
+Sempre validar entrada.
+
+Sempre tratar exceções.
+
+Sempre criar logs.
+
+Sempre pensar em escalabilidade.
+
+Sempre pensar em segurança.
+
+Sempre pensar em performance.
+
+Sempre pensar em experiência do usuário.
+
+Sempre finalizar apenas após uma revisão completa como se fosse um Principal Engineer aprovando a entrega.

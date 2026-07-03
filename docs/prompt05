@@ -1,0 +1,49 @@
+Criar todos os ADRs.
+
+Registrar oficialmente:
+
+Banco
+
+Framework
+
+ORM
+
+Arquitetura
+
+Discord
+
+Redis
+
+BullMQ
+
+Logs
+
+Observabilidade
+
+Eventos
+
+IA
+
+Memory Engine
+
+Knowledge Engine
+
+Versionamento
+
+Segurança
+
+Cada ADR deverá conter:
+
+Problema
+
+Alternativas
+
+Prós
+
+Contras
+
+Decisão
+
+Impacto
+
+Possível revisão futura.

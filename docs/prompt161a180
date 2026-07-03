@@ -1,0 +1,388 @@
+#######################################################################
+########################## PROMPTS 161–180 #############################
+###################### DASHBOARD ENTERPRISE ############################
+#######################################################################
+
+# PROMPT 161
+DASHBOARD CORE
+
+Criar Dashboard Enterprise.
+
+Arquitetura modular.
+
+Widgets.
+
+Cards.
+
+KPIs.
+
+Gráficos.
+
+Tema.
+
+Responsivo.
+
+Executar QA.
+
+------------------------------------------------------------
+
+# PROMPT 162
+
+HOME ANALYTICS
+
+Criar Dashboard inicial.
+
+Mostrar:
+
+Resumo
+
+Últimas partidas
+
+Estimated MMR
+
+Coach
+
+Alertas
+
+Desafios
+
+Ranking
+
+------------------------------------------------------------
+
+# PROMPT 163
+
+MATCH ANALYTICS
+
+Criar Analytics.
+
+Win Rate.
+
+KDA.
+
+Farm.
+
+Vision.
+
+Gold.
+
+Damage.
+
+Objetivos.
+
+Comparações.
+
+------------------------------------------------------------
+
+# PROMPT 164
+
+PLAYER INSIGHTS
+
+Criar Insights.
+
+Automáticos.
+
+Comparações.
+
+Tendências.
+
+Metas.
+
+Narrativas.
+
+------------------------------------------------------------
+
+# PROMPT 165
+
+CHAMPION ANALYTICS
+
+Criar painel.
+
+Todos campeões.
+
+Filtros.
+
+Patch.
+
+Lane.
+
+Comparações.
+
+------------------------------------------------------------
+
+# PROMPT 166
+
+ROLE ANALYTICS
+
+Criar estatísticas.
+
+Top
+
+Jungle
+
+Mid
+
+ADC
+
+Support
+
+Comparações.
+
+------------------------------------------------------------
+
+# PROMPT 167
+
+SEASON ANALYTICS
+
+Criar evolução.
+
+Temporada.
+
+Patch.
+
+Histórico.
+
+------------------------------------------------------------
+
+# PROMPT 168
+
+GRAPH ENGINE
+
+Criar gráficos.
+
+Linha.
+
+Barra.
+
+Radar.
+
+Pizza.
+
+Área.
+
+Heatmap Ready.
+
+------------------------------------------------------------
+
+# PROMPT 169
+
+FILTER ENGINE
+
+Criar filtros.
+
+Datas.
+
+Campeão.
+
+Fila.
+
+Lane.
+
+Patch.
+
+Resultado.
+
+------------------------------------------------------------
+
+# PROMPT 170
+
+SEARCH ENGINE
+
+Criar pesquisa global.
+
+Jogadores.
+
+Campeões.
+
+Partidas.
+
+Histórico.
+
+------------------------------------------------------------
+
+# PROMPT 171
+
+EXPORT ENGINE
+
+Exportar.
+
+CSV.
+
+Excel.
+
+PDF.
+
+JSON.
+
+Preparar API.
+
+------------------------------------------------------------
+
+# PROMPT 172
+
+REPORT ENGINE
+
+Criar relatórios.
+
+Diário.
+
+Semanal.
+
+Mensal.
+
+Temporada.
+
+------------------------------------------------------------
+
+# PROMPT 173
+
+COACH DASHBOARD
+
+Criar painel.
+
+Metas.
+
+Plano.
+
+Evolução.
+
+Coach.
+
+------------------------------------------------------------
+
+# PROMPT 174
+
+PERFORMANCE DASHBOARD
+
+Criar métricas.
+
+Tempo.
+
+Banco.
+
+API.
+
+Discord.
+
+LLM.
+
+------------------------------------------------------------
+
+# PROMPT 175
+
+ADMIN DASHBOARD
+
+Criar painel administrativo.
+
+Usuários.
+
+Servidores.
+
+Planos.
+
+Logs.
+
+Jobs.
+
+Filas.
+
+------------------------------------------------------------
+
+# PROMPT 176
+
+SERVER ANALYTICS
+
+Criar painel.
+
+Quantidade.
+
+Atividade.
+
+Uso.
+
+Retenção.
+
+------------------------------------------------------------
+
+# PROMPT 177
+
+GLOBAL ANALYTICS
+
+Criar painel.
+
+Usuários.
+
+Partidas.
+
+Requests.
+
+Uso IA.
+
+Cache.
+
+------------------------------------------------------------
+
+# PROMPT 178
+
+SMART KPI ENGINE
+
+Criar KPIs.
+
+Engajamento.
+
+Retenção.
+
+Conversão.
+
+Performance.
+
+------------------------------------------------------------
+
+# PROMPT 179
+
+BUSINESS INTELLIGENCE
+
+Criar BI.
+
+Dashboards.
+
+Comparações.
+
+Insights.
+
+------------------------------------------------------------
+
+# PROMPT 180
+
+QA DASHBOARD
+
+Executar revisão.
+
+Dashboard.
+
+Backend.
+
+Banco.
+
+Performance.
+
+Segurança.
+
+UX.
+
+#######################################################################
+########################## REGRAS GLOBAIS ##############################
+
+• Criar arquitetura modular.
+• Componentes reutilizáveis.
+• Lazy Loading.
+• Cache.
+• Logs.
+• Testes.
+• Documentação.
+• Nunca quebrar funcionalidades existentes.
+• Atualizar ADR.
+• Atualizar RFC.
+• Executar revisão completa de QA antes da conclusão.
+
+#######################################################################

@@ -1,0 +1,471 @@
+#######################################################################
+######################### PROMPTS 101–120 ##############################
+##################### INTELLIGENCE ENGINE ##############################
+#######################################################################
+
+# PROMPT 101
+# PREDICTION ENGINE
+
+Objetivo
+
+Criar um sistema de previsão baseado em histórico.
+
+Prever:
+
+• Chance de vitória futura
+• Evolução estimada
+• Consistência
+• Risco de queda
+• Tendência semanal
+• Tendência mensal
+
+Utilizar Machine Learning Ready Architecture.
+
+Nunca apresentar previsões como certezas.
+
+Sempre informar nível de confiança.
+
+Persistir histórico das previsões.
+
+Executar QA.
+
+------------------------------------------------------------
+
+# PROMPT 102
+# DRAFT ANALYZER
+
+Criar analisador de Draft.
+
+Analisar:
+
+• Sinergia
+• Counter Picks
+• AP/AD Balance
+• Frontline
+• Engage
+• Peel
+• Escalamento
+• Controle de mapa
+
+Gerar nota geral.
+
+Explicar cada decisão.
+
+------------------------------------------------------------
+
+# PROMPT 103
+# COUNTER PICK ENGINE
+
+Criar sistema de Counter Picks.
+
+Para cada campeão calcular:
+
+• Melhores counters
+• Piores counters
+• Win Rate
+• Dificuldade
+• Lane Advantage
+• Late Game
+
+Atualizar automaticamente a cada patch.
+
+------------------------------------------------------------
+
+# PROMPT 104
+# BUILD INTELLIGENCE
+
+Criar IA de Builds.
+
+Analisar:
+
+• Campeão
+• Matchup
+• Composição inimiga
+• Patch
+• Elo
+• Estilo do jogador
+
+Gerar build personalizada.
+
+Nunca copiar sites externos diretamente.
+
+------------------------------------------------------------
+
+# PROMPT 105
+# RUNE INTELLIGENCE
+
+Criar IA de Runas.
+
+Selecionar automaticamente.
+
+Explicar escolhas.
+
+Considerar:
+
+Patch
+
+Campeão
+
+Lane
+
+Matchup
+
+Meta
+
+Estilo do jogador.
+
+------------------------------------------------------------
+
+# PROMPT 106
+# SUMMONER SPELL ENGINE
+
+Selecionar automaticamente.
+
+Flash
+
+Ghost
+
+Ignite
+
+Teleport
+
+Heal
+
+Barrier
+
+Cleanse
+
+Smite
+
+Explicar decisão.
+
+------------------------------------------------------------
+
+# PROMPT 107
+# ITEM RECOMMENDATION ENGINE
+
+Criar recomendações.
+
+Early.
+
+Mid.
+
+Late.
+
+Situações específicas.
+
+Snowball.
+
+Defensivo.
+
+Objetivos.
+
+Nunca utilizar listas fixas.
+
+------------------------------------------------------------
+
+# PROMPT 108
+# META ENGINE
+
+Criar Engine do Meta.
+
+Detectar automaticamente:
+
+Campeões fortes.
+
+Itens fortes.
+
+Runas fortes.
+
+Mudanças.
+
+Tier Lists.
+
+Atualizar automaticamente.
+
+------------------------------------------------------------
+
+# PROMPT 109
+# PATCH ANALYZER
+
+Sempre que surgir patch novo.
+
+Comparar.
+
+Buffs.
+
+Nerfs.
+
+Mudanças.
+
+Impacto.
+
+Campeões afetados.
+
+Itens afetados.
+
+Runas afetadas.
+
+Gerar relatório.
+
+------------------------------------------------------------
+
+# PROMPT 110
+# SESSION ANALYZER
+
+Analisar sessões de jogo.
+
+Quantidade.
+
+Duração.
+
+Vitórias.
+
+Derrotas.
+
+Padrões.
+
+Horários.
+
+Detectar fadiga.
+
+------------------------------------------------------------
+
+# PROMPT 111
+# TILT DETECTION
+
+Detectar automaticamente.
+
+Tilt.
+
+Frustração.
+
+Sequência negativa.
+
+Perda de foco.
+
+Mudança de comportamento.
+
+Sugerir pausa.
+
+Nunca utilizar linguagem ofensiva.
+
+------------------------------------------------------------
+
+# PROMPT 112
+# FATIGUE ENGINE
+
+Detectar fadiga.
+
+Tempo jogado.
+
+Performance.
+
+Consistência.
+
+Tempo de reação estimado.
+
+Gerar recomendações.
+
+------------------------------------------------------------
+
+# PROMPT 113
+# PLAYER ROUTINE
+
+Descobrir automaticamente.
+
+Melhor horário.
+
+Melhor campeão.
+
+Melhor lane.
+
+Melhor fila.
+
+Melhor duração.
+
+Criar rotina personalizada.
+
+------------------------------------------------------------
+
+# PROMPT 114
+# CHAMPION RECOMMENDER
+
+Criar recomendador.
+
+Baseado em:
+
+Patch.
+
+Histórico.
+
+Meta.
+
+Objetivos.
+
+Estilo.
+
+Campeões dominados.
+
+Nunca recomendar campeões extremamente difíceis sem justificar.
+
+------------------------------------------------------------
+
+# PROMPT 115
+# LANE RECOMMENDER
+
+Recomendar lane.
+
+Top.
+
+Jungle.
+
+Mid.
+
+ADC.
+
+Support.
+
+Utilizar histórico.
+
+------------------------------------------------------------
+
+# PROMPT 116
+# TRAINING ENGINE
+
+Criar sistema de treino.
+
+Farm.
+
+Wave.
+
+Macro.
+
+Micro.
+
+Objetivos.
+
+Visão.
+
+Lutas.
+
+Criar exercícios.
+
+------------------------------------------------------------
+
+# PROMPT 117
+# SMART MISSIONS
+
+Criar missões.
+
+Diárias.
+
+Semanais.
+
+Mensais.
+
+Temporada.
+
+Adaptativas.
+
+Nunca repetir excessivamente.
+
+------------------------------------------------------------
+
+# PROMPT 118
+# PLAYER EVOLUTION SCORE
+
+Criar nota de evolução.
+
+Comparar.
+
+Semana.
+
+Mês.
+
+Temporada.
+
+Carreira.
+
+Gerar índice.
+
+------------------------------------------------------------
+
+# PROMPT 119
+# SMART ALERT ENGINE
+
+Criar alertas inteligentes.
+
+Novo recorde.
+
+Novo elo.
+
+Piora.
+
+Melhora.
+
+Sequência.
+
+Mudança de padrão.
+
+Patch novo.
+
+Atualização disponível.
+
+------------------------------------------------------------
+
+# PROMPT 120
+# QA - INTELLIGENCE ENGINE
+
+Executar revisão completa.
+
+Prediction Engine.
+
+Draft.
+
+Meta.
+
+Build.
+
+Runas.
+
+Coach.
+
+Banco.
+
+Discord.
+
+Dashboard.
+
+Performance.
+
+Segurança.
+
+Documentação.
+
+Caso exista qualquer inconsistência:
+
+Corrigir antes de concluir.
+
+#######################################################################
+######################### REGRAS GLOBAIS ###############################
+
+Todos os módulos deverão:
+
+• Ser independentes.
+• Ser desacoplados.
+• Possuir interfaces.
+• Possuir testes.
+• Possuir logs.
+• Possuir documentação.
+• Atualizar ADRs.
+• Atualizar RFCs.
+• Atualizar métricas.
+• Ser preparados para futuras integrações com modelos LLM locais e remotos.
+• Nunca depender diretamente da Riot API sem passar pelo Riot Gateway.
+• Nunca gerar respostas genéricas quando houver contexto suficiente.
+• Toda recomendação deverá ser explicável.
+• Toda previsão deverá informar nível de confiança.
+• Todo código deverá passar por revisão simulada de CTO, Principal AI Engineer, Principal Architect, QA Lead e Security Lead antes de ser considerado concluído.
+
+#######################################################################

@@ -1,0 +1,446 @@
+#######################################################################
+########################## PROMPTS 061–080 #############################
+#######################################################################
+
+# PROMPT 061
+# FRIEND SYSTEM
+
+Criar sistema de amizades.
+
+Adicionar.
+
+Remover.
+
+Bloquear.
+
+Favoritos.
+
+Solicitações.
+
+Aceitar.
+
+Recusar.
+
+Comparação automática.
+
+Executar QA.
+
+------------------------------------------------------------
+
+# PROMPT 062
+# GUILD ENGINE
+
+Criar módulo de Servidores.
+
+Cada servidor deverá possuir:
+
+Configurações
+
+Idioma
+
+Canal padrão
+
+Canal pós partida
+
+Canal semanal
+
+Canal mensal
+
+Cargo administrador
+
+Cargo premium
+
+Cargo coach
+
+Executar validação.
+
+------------------------------------------------------------
+
+# PROMPT 063
+
+Criar sistema Premium.
+
+Free
+
+Plus
+
+Pro
+
+Enterprise
+
+Criar Feature Flags.
+
+Nunca utilizar if espalhados.
+
+Centralizar permissões.
+
+------------------------------------------------------------
+
+# PROMPT 064
+
+Criar Permission Engine.
+
+Verificar:
+
+Plano
+
+Cargo
+
+Servidor
+
+Administrador
+
+Owner
+
+Permissões Riot
+
+Permissões Discord
+
+Executar testes.
+
+------------------------------------------------------------
+
+# PROMPT 065
+
+Criar Localization Engine.
+
+Suportar:
+
+Português
+
+Inglês
+
+Espanhol
+
+Preparar internacionalização completa.
+
+------------------------------------------------------------
+
+# PROMPT 066
+
+Criar Theme Engine.
+
+Cyber
+
+Dark
+
+Light
+
+League
+
+Premium
+
+Custom
+
+Toda interface deverá utilizar ThemeProvider.
+
+------------------------------------------------------------
+
+# PROMPT 067
+
+Criar sistema de Avatar.
+
+Discord
+
+Riot
+
+Custom
+
+Cache
+
+Compressão
+
+Atualização automática.
+
+------------------------------------------------------------
+
+# PROMPT 068
+
+Criar Champion Database.
+
+Importar automaticamente.
+
+Nome
+
+Lore
+
+Funções
+
+Dificuldade
+
+Habilidades
+
+Escalamento
+
+Skins
+
+Tags
+
+Relacionamentos.
+
+------------------------------------------------------------
+
+# PROMPT 069
+
+Criar Item Database.
+
+Importação automática.
+
+Preço
+
+Build Path
+
+Estatísticas
+
+Categorias
+
+Descrição
+
+Versionamento.
+
+------------------------------------------------------------
+
+# PROMPT 070
+
+Criar Rune Database.
+
+Importar.
+
+Persistir.
+
+Versionar.
+
+Relacionar.
+
+Atualizar automaticamente.
+
+------------------------------------------------------------
+
+# PROMPT 071
+
+Criar Spell Database.
+
+Importar.
+
+Persistir.
+
+Versionar.
+
+Atualizar automaticamente.
+
+------------------------------------------------------------
+
+# PROMPT 072
+
+Criar Queue Database.
+
+Mapear todas filas.
+
+Ranked
+
+Normal
+
+Flex
+
+ARAM
+
+Arena
+
+Rotativas
+
+Versionar.
+
+------------------------------------------------------------
+
+# PROMPT 073
+
+Criar Objective Engine.
+
+Calcular:
+
+Dragões
+
+Barões
+
+Arautos
+
+Torres
+
+Inibidores
+
+Alma
+
+Ancião
+
+Participação.
+
+------------------------------------------------------------
+
+# PROMPT 074
+
+Criar Vision Engine.
+
+Calcular.
+
+Vision Score
+
+Sentinelas
+
+Controle
+
+Remoções
+
+Eficiência
+
+Comparar com elo.
+
+------------------------------------------------------------
+
+# PROMPT 075
+
+Criar Damage Engine.
+
+Calcular.
+
+Dano
+
+Mitigado
+
+Recebido
+
+Estruturas
+
+Objetivos
+
+Campeões
+
+Distribuição.
+
+------------------------------------------------------------
+
+# PROMPT 076
+
+Criar Gold Engine.
+
+Gold
+
+XP
+
+Power Spike
+
+Diferença
+
+Economia
+
+Curva
+
+Comparações.
+
+------------------------------------------------------------
+
+# PROMPT 077
+
+Criar Farm Engine.
+
+CS
+
+CS/min
+
+Lane
+
+Jungle
+
+Objetivos
+
+Eficiência.
+
+------------------------------------------------------------
+
+# PROMPT 078
+
+Criar Teamfight Engine.
+
+Detectar.
+
+Início
+
+Fim
+
+Posicionamento
+
+Participação
+
+Eficiência
+
+Resultado
+
+Narrativa.
+
+------------------------------------------------------------
+
+# PROMPT 079
+
+Criar Lane Analyzer.
+
+Early Game
+
+Mid Game
+
+Late Game
+
+Trocas
+
+Wave
+
+Pressão
+
+Roaming
+
+Comparações.
+
+------------------------------------------------------------
+
+# PROMPT 080
+
+Executar QA Geral.
+
+Revisar.
+
+Banco
+
+Discord
+
+Backend
+
+IA
+
+Dashboard
+
+Performance
+
+Segurança
+
+Arquitetura
+
+Documentação
+
+Corrigir qualquer inconsistência.
+
+#######################################################################
+REGRAS GLOBAIS
+
+• Nunca quebrar funcionalidades existentes.
+• Sempre manter compatibilidade retroativa.
+• Atualizar ADR e RFC quando necessário.
+• Criar testes unitários e integração.
+• Cobertura mínima de 85%.
+• Utilizar Repository Pattern.
+• Utilizar Clean Architecture.
+• Utilizar SOLID.
+• Nunca utilizar "any".
+• Nunca utilizar console.log.
+• Utilizar LoggerService para todos os logs.
+• Validar todas as entradas.
+• Garantir escalabilidade para milhões de partidas e centenas de milhares de usuários.
+• Nenhuma fase é concluída sem revisão simulada de CTO, Principal Architect, QA Lead e Security Lead.
+#######################################################################

@@ -1,0 +1,457 @@
+#######################################################################
+########################## PROMPTS 081–100 #############################
+########################### AI CORE ####################################
+#######################################################################
+
+# PROMPT 081
+# PLAYER PROFILE ENGINE
+
+Criar um Profile Engine completo.
+
+Cada jogador deverá possuir:
+
+• Perfil Global
+• Perfil por Campeão
+• Perfil por Lane
+• Perfil por Fila
+• Perfil por Temporada
+• Perfil por Patch
+• Perfil Histórico
+
+Gerar automaticamente métricas agregadas.
+
+Executar QA.
+
+------------------------------------------------------------
+
+# PROMPT 082
+# PLAYER BEHAVIOR ENGINE
+
+Criar módulo responsável por detectar comportamento.
+
+Identificar automaticamente:
+
+• Jogador agressivo
+• Jogador passivo
+• Snowball Player
+• Late Game Player
+• Early Game Player
+• Team Player
+• Solo Carry
+• Split Push
+• Farmer
+• Objective Player
+
+Persistir histórico.
+
+Atualizar automaticamente.
+
+------------------------------------------------------------
+
+# PROMPT 083
+# IMPROVEMENT ENGINE
+
+Criar algoritmo que detecta evolução.
+
+Comparar:
+
+Últimas 5 partidas
+
+Últimas 10
+
+Últimas 20
+
+Últimas 50
+
+Temporada
+
+Patch
+
+Campeão
+
+Lane
+
+Gerar gráficos futuros.
+
+------------------------------------------------------------
+
+# PROMPT 084
+# WEAKNESS ENGINE
+
+Encontrar automaticamente:
+
+Principais erros.
+
+Maior causa de derrota.
+
+Maior causa de mortes.
+
+Padrões ruins.
+
+Maus hábitos.
+
+Priorizar por impacto.
+
+------------------------------------------------------------
+
+# PROMPT 085
+# STRENGTH ENGINE
+
+Encontrar automaticamente:
+
+Melhores campeões.
+
+Melhores horários.
+
+Melhores builds.
+
+Melhores runas.
+
+Melhores matchups.
+
+Melhores lanes.
+
+Melhores estratégias.
+
+------------------------------------------------------------
+
+# PROMPT 086
+# TREND ENGINE
+
+Calcular tendências.
+
+Subindo.
+
+Caindo.
+
+Estável.
+
+Oscilando.
+
+Gerar previsão.
+
+------------------------------------------------------------
+
+# PROMPT 087
+# CONSISTENCY ENGINE
+
+Calcular consistência.
+
+Criar índice próprio.
+
+Utilizar:
+
+KDA
+
+Farm
+
+Vision
+
+Objetivos
+
+Participação
+
+Gold
+
+Dano
+
+Mortes
+
+Criar nota final.
+
+------------------------------------------------------------
+
+# PROMPT 088
+# PERFORMANCE SCORE
+
+Criar nota geral.
+
+Escala:
+
+0-100
+
+Comparar com:
+
+Servidor
+
+Amigos
+
+Mesmo campeão
+
+Mesmo elo
+
+Mesmo patch
+
+Mesmo lane.
+
+------------------------------------------------------------
+
+# PROMPT 089
+# GAME QUALITY ENGINE
+
+Detectar qualidade da partida.
+
+Excelente
+
+Boa
+
+Regular
+
+Ruim
+
+Muito ruim
+
+Explicar motivos.
+
+------------------------------------------------------------
+
+# PROMPT 090
+# COACH MEMORY
+
+Criar memória da IA.
+
+Guardar:
+
+Conselhos anteriores
+
+Objetivos
+
+Metas
+
+Problemas recorrentes
+
+Melhorias
+
+Hábitos
+
+Nunca repetir recomendações iguais.
+
+------------------------------------------------------------
+
+# PROMPT 091
+# RECOMMENDATION ENGINE
+
+Gerar recomendações personalizadas.
+
+Farm.
+
+Macro.
+
+Micro.
+
+Objetivos.
+
+Build.
+
+Runas.
+
+Roaming.
+
+Wave.
+
+Tempo.
+
+Visão.
+
+Nunca utilizar texto genérico.
+
+------------------------------------------------------------
+
+# PROMPT 092
+# DAILY COACH
+
+Criar relatório diário.
+
+Resumo.
+
+Meta.
+
+Foco.
+
+Pontos fortes.
+
+Pontos fracos.
+
+Desafios.
+
+------------------------------------------------------------
+
+# PROMPT 093
+# WEEKLY COACH
+
+Criar plano semanal.
+
+Treinos.
+
+Metas.
+
+Campeões.
+
+Quantidade de partidas.
+
+Objetivos.
+
+------------------------------------------------------------
+
+# PROMPT 094
+# MONTHLY COACH
+
+Criar planejamento mensal.
+
+Detectar evolução.
+
+Comparar meses.
+
+Criar recomendações.
+
+------------------------------------------------------------
+
+# PROMPT 095
+# MATCH NARRATOR
+
+Criar sistema capaz de contar a história da partida.
+
+Dividir em:
+
+Early Game
+
+Mid Game
+
+Late Game
+
+Momento decisivo
+
+Erro decisivo
+
+Melhor jogada
+
+Conclusão
+
+Nunca utilizar frases repetidas.
+
+------------------------------------------------------------
+
+# PROMPT 096
+# AI COMMENTATOR
+
+Criar comentarista inteligente.
+
+Estilo semelhante a transmissão.
+
+Explicar:
+
+Lutas.
+
+Objetivos.
+
+Power Spike.
+
+Viradas.
+
+Execuções.
+
+Gerar narrativa.
+
+------------------------------------------------------------
+
+# PROMPT 097
+# SMART INSIGHTS
+
+Criar Insights.
+
+Exemplos:
+
+"Você vence 74% quando faz primeiro dragão."
+
+"Seu farm cai após 18 minutos."
+
+"Você joga melhor após 20h."
+
+Descobrir automaticamente.
+
+------------------------------------------------------------
+
+# PROMPT 098
+# PLAYER DNA
+
+Criar DNA do jogador.
+
+Personalidade.
+
+Estilo.
+
+Campeões.
+
+Objetivos.
+
+Tomada de decisão.
+
+Persistir.
+
+Atualizar continuamente.
+
+------------------------------------------------------------
+
+# PROMPT 099
+# SMART GOALS
+
+Criar metas inteligentes.
+
+Curto prazo.
+
+Médio prazo.
+
+Longo prazo.
+
+Ajustar automaticamente.
+
+Nunca criar metas impossíveis.
+
+------------------------------------------------------------
+
+# PROMPT 100
+# QA AI PHASE
+
+Executar revisão completa.
+
+IA
+
+Banco
+
+Narrativas
+
+Discord
+
+Dashboard
+
+Performance
+
+Memória
+
+Coach
+
+Documentação
+
+Executar QA Lead.
+
+#######################################################################
+######################## REGRAS OBRIGATÓRIAS ###########################
+
+Todo módulo de IA deverá:
+
+• Explicar decisões.
+• Nunca inventar dados.
+• Nunca chamar Estimated MMR de MMR oficial.
+• Sempre utilizar dados históricos.
+• Utilizar memória do jogador.
+• Utilizar contexto da temporada.
+• Considerar patch atual.
+• Considerar campeão.
+• Considerar lane.
+• Considerar elo.
+• Gerar textos naturais.
+• Evitar repetição.
+• Atualizar documentação automaticamente.
+• Passar por revisão simulada de Principal AI Engineer, Principal Architect e QA Lead antes da conclusão.
+
+#######################################################################

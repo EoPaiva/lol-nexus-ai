@@ -1,0 +1,593 @@
+#######################################################################
+########################## PROMPTS 041–060 #############################
+#######################################################################
+
+# PROMPT 041
+# NARRATIVE MATCH ENGINE
+
+Criar um mecanismo capaz de transformar estatísticas em uma narrativa natural.
+
+A IA deverá identificar:
+
+• início da partida
+• lane phase
+• primeiro objetivo
+• primeiro erro grave
+• momento de virada
+• melhor jogada
+• pior decisão
+• teamfights importantes
+• fechamento da partida
+
+Nunca gerar textos repetitivos.
+
+Criar templates dinâmicos.
+
+Gerar textos humanos.
+
+Nunca parecer um sistema automático.
+
+Executar QA.
+
+------------------------------------------------------------
+
+# PROMPT 042
+# POST GAME REPORT
+
+Criar o relatório pós partida.
+
+O relatório deverá conter:
+
+🏆 Resultado
+
+📈 LP
+
+📊 Estimated MMR
+
+⭐ Nota IA
+
+⚔ KDA
+
+🌾 CS
+
+💰 Gold
+
+👁 Vision
+
+🔥 Damage
+
+🐉 Objetivos
+
+📉 Comparação histórica
+
+🎯 Próximo objetivo
+
+🧠 Coach
+
+🏅 Conquistas
+
+📅 Evolução semanal
+
+📈 Tendência
+
+Gerar versão Premium.
+
+------------------------------------------------------------
+
+# PROMPT 043
+# DISCORD DESIGN SYSTEM
+
+Criar um Design System completo.
+
+Criar:
+
+Embed Factory
+
+Color System
+
+Typography
+
+Spacing
+
+Icons
+
+Progress Bars
+
+Badges
+
+Cards
+
+Components
+
+Sections
+
+Dividers
+
+Status
+
+Themes
+
+Light
+
+Dark
+
+Cyber
+
+Premium
+
+Nunca criar embeds manualmente.
+
+------------------------------------------------------------
+
+# PROMPT 044
+# EMBED FACTORY
+
+Criar um sistema centralizado.
+
+Toda mensagem deverá utilizar:
+
+EmbedFactory
+
+Builder Pattern
+
+Theme
+
+Localization
+
+Responsive Layout
+
+Icon Packs
+
+Executar QA.
+
+------------------------------------------------------------
+
+# PROMPT 045
+# COMPONENT FACTORY
+
+Criar:
+
+Buttons
+
+Select Menus
+
+Pagination
+
+Dropdowns
+
+Navigation
+
+Back
+
+Home
+
+Refresh
+
+Delete
+
+Confirm
+
+Cancel
+
+Todos reutilizáveis.
+
+------------------------------------------------------------
+
+# PROMPT 046
+# DASHBOARD HOME
+
+Criar Dashboard Web.
+
+Página inicial deverá mostrar:
+
+Resumo
+
+Última partida
+
+MMR
+
+Rank
+
+Winrate
+
+Estatísticas
+
+Coach
+
+Objetivos
+
+Desafios
+
+Conquistas
+
+------------------------------------------------------------
+
+# PROMPT 047
+# PLAYER PROFILE
+
+Criar perfil completo.
+
+Mostrar:
+
+Riot
+
+Discord
+
+Rank
+
+Campeões
+
+Histórico
+
+Temporada
+
+Conquistas
+
+Gráficos
+
+Evolução
+
+------------------------------------------------------------
+
+# PROMPT 048
+# MATCH HISTORY
+
+Criar histórico completo.
+
+Filtros:
+
+Campeão
+
+Fila
+
+Resultado
+
+Data
+
+Patch
+
+Lane
+
+Ordenação.
+
+Paginação.
+
+Pesquisa.
+
+------------------------------------------------------------
+
+# PROMPT 049
+# MATCH DETAILS
+
+Criar tela completa da partida.
+
+Mostrar:
+
+Timeline
+
+Build
+
+Runas
+
+Feitiços
+
+Objetivos
+
+Damage
+
+Vision
+
+Gold
+
+XP
+
+Itens
+
+Heatmap futuro.
+
+------------------------------------------------------------
+
+# PROMPT 050
+# PLAYER ANALYTICS
+
+Criar gráficos.
+
+Evolução
+
+KDA
+
+Farm
+
+Vision
+
+Gold
+
+Damage
+
+KP
+
+Objetivos
+
+MMR
+
+Winrate
+
+Consistência.
+
+------------------------------------------------------------
+
+# PROMPT 051
+# CHALLENGE ENGINE
+
+Criar desafios.
+
+Diários
+
+Semanais
+
+Mensais
+
+Temporada
+
+Servidor
+
+Amigos
+
+Personalizados.
+
+------------------------------------------------------------
+
+# PROMPT 052
+# ACHIEVEMENT ENGINE
+
+Criar conquistas.
+
+Bronze
+
+Prata
+
+Ouro
+
+Platina
+
+Diamante
+
+Master
+
+Grandmaster
+
+Secretas
+
+Sazonais.
+
+------------------------------------------------------------
+
+# PROMPT 053
+# LEADERBOARD ENGINE
+
+Criar rankings.
+
+Servidor
+
+Amigos
+
+Campeão
+
+Lane
+
+MMR
+
+Winrate
+
+Objetivos
+
+Farm
+
+Vision
+
+Damage
+
+------------------------------------------------------------
+
+# PROMPT 054
+# NOTIFICATION ENGINE
+
+Criar notificações.
+
+Nova partida
+
+Novo elo
+
+Novo recorde
+
+Desafio
+
+Conquista
+
+Atualização
+
+Patch
+
+Coach
+
+Resumo semanal
+
+Resumo mensal
+
+------------------------------------------------------------
+
+# PROMPT 055
+# WEEKLY REPORT
+
+Criar relatório semanal.
+
+Vitórias
+
+Derrotas
+
+MMR
+
+Campeões
+
+Erros
+
+Melhorias
+
+Coach
+
+Meta
+
+Comparação
+
+Narrativa
+
+------------------------------------------------------------
+
+# PROMPT 056
+# MONTHLY REPORT
+
+Criar relatório mensal.
+
+Toda evolução.
+
+Comparações.
+
+Tendências.
+
+Objetivos.
+
+Resumo completo.
+
+------------------------------------------------------------
+
+# PROMPT 057
+# PATTERN DETECTION
+
+Detectar automaticamente.
+
+Tilt
+
+Overconfidence
+
+Greed
+
+Excesso de mortes
+
+Pouca visão
+
+Baixo farm
+
+Boa evolução
+
+Queda de desempenho
+
+Mudança de horário
+
+Mudança de campeão
+
+Gerar insights.
+
+------------------------------------------------------------
+
+# PROMPT 058
+# AI RECOMMENDATION ENGINE
+
+Gerar recomendações.
+
+Build
+
+Runas
+
+Campeões
+
+Objetivos
+
+Farm
+
+Macro
+
+Micro
+
+Treinos
+
+Nunca utilizar recomendações genéricas.
+
+Sempre utilizar histórico.
+
+------------------------------------------------------------
+
+# PROMPT 059
+# COACH PLAN
+
+Criar plano de evolução.
+
+Plano diário.
+
+Plano semanal.
+
+Plano mensal.
+
+Metas.
+
+KPIs.
+
+Acompanhamento.
+
+Revisões automáticas.
+
+------------------------------------------------------------
+
+# PROMPT 060
+# QA PHASE REVIEW
+
+Executar revisão completa.
+
+Arquitetura
+
+Banco
+
+Backend
+
+Discord
+
+Dashboard
+
+IA
+
+Segurança
+
+Performance
+
+UX
+
+Testes
+
+Documentação
+
+ADR
+
+RFC
+
+DoD
+
+Caso encontre qualquer inconsistência:
+
+Corrigir antes de considerar a fase concluída.
+
+#######################################################################
+
+REGRAS OBRIGATÓRIAS
+
+• Nunca remover funcionalidades existentes.
+• Nunca quebrar compatibilidade.
+• Sempre revisar impacto em todo o projeto.
+• Atualizar documentação automaticamente.
+• Criar testes para todo código novo.
+• Cobertura mínima de 85%.
+• Utilizar arquitetura modular.
+• Criar código reutilizável.
+• Criar logs estruturados.
+• Criar métricas.
+• Preparar para milhões de partidas.
+• Preparar para centenas de milhares de usuários.
+• Toda entrega deve passar por revisão simulada de CTO, Principal Architect, QA Lead e Security Lead antes de ser considerada finalizada.

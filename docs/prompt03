@@ -1,0 +1,33 @@
+Criar a arquitetura geral do sistema.
+
+Gerar:
+
+Arquitetura lógica
+
+Arquitetura física
+
+Diagrama C4
+
+Fluxos
+
+Event Bus
+
+Discord
+
+Backend
+
+Banco
+
+Redis
+
+BullMQ
+
+IA
+
+Dashboard
+
+Separar responsabilidades.
+
+Garantir arquitetura preparada para centenas de milhares de usuários.
+
+Executar QA.

@@ -1,0 +1,354 @@
+PROMPT 007
+Criar o Roadmap completo.
+
+Separar todas as fases.
+
+Cada fase deverá conter:
+
+Objetivo
+
+Escopo
+
+Dependências
+
+Riscos
+
+Critérios de aceite
+
+Tempo estimado
+
+QA obrigatório.
+PROMPT 008
+Criar o modelo inicial do banco.
+
+Modelar:
+
+Users
+
+Guilds
+
+Matches
+
+Timeline
+
+Players
+
+Statistics
+
+Challenges
+
+Achievements
+
+Settings
+
+Notifications
+
+Memory
+
+Knowledge
+
+Audit Logs
+
+Jobs
+
+Feature Flags
+
+Criar relacionamentos.
+
+Criar índices.
+
+Planejar escalabilidade.
+PROMPT 009
+Criar estratégia de DevOps.
+
+Docker
+
+CI
+
+CD
+
+Deploy
+
+Rollback
+
+Logs
+
+Backup
+
+Monitoramento
+
+Health Checks
+
+Observabilidade
+
+Segurança
+
+Executar revisão completa.
+PROMPT 010
+Iniciar a Fase 1.
+
+Criar monorepo profissional.
+
+Utilizar:
+
+NestJS
+
+TypeScript
+
+Prisma
+
+PostgreSQL
+
+Redis
+
+BullMQ
+
+Docker
+
+ESLint
+
+Prettier
+
+Husky
+
+Lint Staged
+
+ConfigService
+
+LoggerService
+
+Estruturar pastas.
+
+Não implementar regras de negócio.
+
+Criar apenas fundação.
+
+Executar QA.
+PROMPT 011
+Criar toda infraestrutura Docker.
+
+Containers:
+
+Backend
+
+PostgreSQL
+
+Redis
+
+PgAdmin
+
+Redis Commander
+
+Mailpit
+
+Prometheus
+
+Grafana
+
+Criar docker-compose.
+
+Criar health checks.
+
+Criar volumes.
+
+Executar testes.
+PROMPT 012
+Criar ConfigService.
+
+Nunca acessar process.env diretamente.
+
+Criar validação completa.
+
+Separar:
+
+Development
+
+Production
+
+Testing
+
+Executar testes.
+PROMPT 013
+Criar LoggerService.
+
+Nunca utilizar console.log.
+
+Criar logs estruturados.
+
+Criar níveis:
+
+Debug
+
+Info
+
+Warn
+
+Error
+
+Fatal
+
+Adicionar Correlation ID.
+
+Executar QA.
+PROMPT 014
+Criar módulo Discord.
+
+Inicializar Gateway.
+
+Registrar Slash Commands.
+
+Criar Event Handler.
+
+Criar Interaction Handler.
+
+Criar Component Factory.
+
+Criar Embed Factory.
+
+Preparar arquitetura para centenas de comandos.
+
+Executar revisão.
+PROMPT 015
+Criar Riot Gateway.
+
+Implementar:
+
+Rate Limiter
+
+Retry
+
+Backoff
+
+Cache
+
+Request Queue
+
+Region Router
+
+API Version
+
+Health Check
+
+Nunca acessar Riot API diretamente fora deste módulo.
+
+Executar testes.
+PROMPT 016
+Criar sistema de vinculação.
+
+Fluxo:
+
+/vincular
+
+↓
+
+Riot ID
+
+↓
+
+PUUID
+
+↓
+
+Salvar
+
+↓
+
+Validar
+
+↓
+
+Atualizar Perfil
+
+Criar persistência.
+
+Executar QA.
+PROMPT 017
+Criar Scheduler.
+
+Detectar novas partidas automaticamente.
+
+Utilizar BullMQ.
+
+Criar prioridades.
+
+Criar cooldown inteligente.
+
+Criar cache.
+
+Executar testes de performance.
+PROMPT 018
+Criar Importador de Partidas.
+
+Baixar:
+
+Match
+
+Timeline
+
+Ranked
+
+Champion Mastery
+
+Salvar Raw Data.
+
+Salvar Processed Data.
+
+Atualizar estatísticas.
+
+Executar QA.
+PROMPT 019
+Criar Statistics Engine.
+
+Calcular:
+
+KDA
+
+Gold
+
+Vision
+
+Farm
+
+Damage
+
+Kill Participation
+
+Objective Control
+
+Consistency
+
+Trend
+
+Nunca utilizar valores fixos.
+
+Executar testes.
+PROMPT 020
+Criar AI Match Analyzer.
+
+Objetivo:
+
+Transformar estatísticas em explicações.
+
+Analisar:
+
+Lane
+
+Macro
+
+Micro
+
+Objetivos
+
+Posicionamento
+
+Power Spikes
+
+Erros
+
+Acertos
+
+Gerar resumo.
+
+Preparar integração futura com LLM.
+
+Executar QA.
