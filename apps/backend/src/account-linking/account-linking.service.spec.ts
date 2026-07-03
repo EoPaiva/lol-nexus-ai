@@ -81,3 +81,31 @@ describe('AccountLinkingService.linkAccount', () => {
     expect(result).toBe(existing);
   });
 });
+
+describe('AccountLinkingService.getProfile', () => {
+  it('retorna null se o usuario nao existe', async () => {
+    const users = { findByDiscordId: jest.fn().mockResolvedValue(null) };
+    const riotAccounts = { findActiveByUserId: jest.fn() };
+    const service = new AccountLinkingService(users as never, riotAccounts as never, {} as never);
+
+    await expect(service.getProfile('d1')).resolves.toBeNull();
+    expect(riotAccounts.findActiveByUserId).not.toHaveBeenCalled();
+  });
+
+  it('retorna null se o usuario existe mas nao tem vinculo ativo', async () => {
+    const users = { findByDiscordId: jest.fn().mockResolvedValue({ id: 'u1' }) };
+    const riotAccounts = { findActiveByUserId: jest.fn().mockResolvedValue(null) };
+    const service = new AccountLinkingService(users as never, riotAccounts as never, {} as never);
+
+    await expect(service.getProfile('d1')).resolves.toBeNull();
+  });
+
+  it('retorna a conta ativa quando existe', async () => {
+    const account = { id: 'ra1', gameName: 'uPaiva', tagLine: 'Paiva' };
+    const users = { findByDiscordId: jest.fn().mockResolvedValue({ id: 'u1' }) };
+    const riotAccounts = { findActiveByUserId: jest.fn().mockResolvedValue(account) };
+    const service = new AccountLinkingService(users as never, riotAccounts as never, {} as never);
+
+    await expect(service.getProfile('d1')).resolves.toBe(account);
+  });
+});

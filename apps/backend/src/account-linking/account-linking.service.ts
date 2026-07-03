@@ -44,4 +44,12 @@ export class AccountLinkingService {
       region: Region[region],
     });
   }
+
+  async getProfile(discordId: string): Promise<RiotAccount | null> {
+    const user = await this.users.findByDiscordId(discordId);
+    if (user === null) {
+      return null;
+    }
+    return this.riotAccounts.findActiveByUserId(user.id);
+  }
 }
