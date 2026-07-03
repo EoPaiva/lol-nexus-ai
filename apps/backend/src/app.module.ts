@@ -6,10 +6,11 @@ import { CorrelationIdMiddleware } from './logger/correlation-id.middleware';
 import { LoggerModule } from './logger/logger.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
+import { RiotModule } from './riot/riot.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
-  imports: [AppConfigModule, LoggerModule, PrismaModule, UsersModule, HealthModule, DiscordModule, RedisModule],
+  imports: [AppConfigModule, LoggerModule, PrismaModule, UsersModule, HealthModule, DiscordModule, RedisModule, RiotModule],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
