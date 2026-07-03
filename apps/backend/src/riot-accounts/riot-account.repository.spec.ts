@@ -82,7 +82,7 @@ describe('RiotAccountRepository', () => {
     expect(result).toEqual([]);
   });
 
-  it('findById returns account by id', async () => {
+  it('findActiveById returns active account by id', async () => {
     const mockAccount = {
       id: 'ra1',
       puuid: 'puuid1',
@@ -94,28 +94,45 @@ describe('RiotAccountRepository', () => {
       updatedAt: new Date(),
       deletedAt: null,
     };
-    const findUnique = jest.fn().mockResolvedValue(mockAccount);
+    const findFirst = jest.fn().mockResolvedValue(mockAccount);
     const prisma = {
-      riotAccount: { create: jest.fn(), findFirst: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn(), findUnique },
+      riotAccount: { create: jest.fn(), findFirst, findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn() },
     } as unknown as PrismaService;
     const repo = new RiotAccountRepository(prisma);
 
-    const result = await repo.findById('ra1');
+    const result = await repo.findActiveById('ra1');
 
-    expect(findUnique).toHaveBeenCalledWith({ where: { id: 'ra1' } });
+    expect(findFirst).toHaveBeenCalledWith({ where: { id: 'ra1', deletedAt: null } });
     expect(result).toEqual(mockAccount);
   });
 
-  it('findById returns null if account not found', async () => {
-    const findUnique = jest.fn().mockResolvedValue(null);
+  it('findActiveById returns null if account not found', async () => {
+    const findFirst = jest.fn().mockResolvedValue(null);
     const prisma = {
-      riotAccount: { create: jest.fn(), findFirst: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn(), findUnique },
+      riotAccount: { create: jest.fn(), findFirst, findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn() },
     } as unknown as PrismaService;
     const repo = new RiotAccountRepository(prisma);
 
-    const result = await repo.findById('nonexistent');
+    const result = await repo.findActiveById('nonexistent');
 
-    expect(findUnique).toHaveBeenCalledWith({ where: { id: 'nonexistent' } });
+    expect(findFirst).toHaveBeenCalledWith({ where: { id: 'nonexistent', deletedAt: null } });
+    expect(result).toBeNull();
+  });
+
+  it('findActiveById does not return a soft-deleted (tombstoned) account', async () => {
+    // Because findFirst is called with deletedAt: null in the where clause, Prisma
+    // itself excludes soft-deleted rows. This test asserts the query shape so a
+    // soft-deleted account (tombstoned puuid) can never be loaded and used
+    // downstream (e.g. by RiotSyncService) with its mangled puuid.
+    const findFirst = jest.fn().mockResolvedValue(null);
+    const prisma = {
+      riotAccount: { create: jest.fn(), findFirst, findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn() },
+    } as unknown as PrismaService;
+    const repo = new RiotAccountRepository(prisma);
+
+    const result = await repo.findActiveById('soft-deleted-id');
+
+    expect(findFirst).toHaveBeenCalledWith({ where: { id: 'soft-deleted-id', deletedAt: null } });
     expect(result).toBeNull();
   });
 });

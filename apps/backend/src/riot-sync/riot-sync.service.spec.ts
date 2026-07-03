@@ -17,10 +17,10 @@ describe('RiotSyncService', () => {
     }) as unknown as RiotGatewayService;
 
   const makeMockRiotAccountRepo = (
-    overrides: Partial<Record<'findById', jest.Mock>>,
+    overrides: Partial<Record<'findActiveById', jest.Mock>>,
   ): RiotAccountRepository =>
     ({
-      findById: jest.fn(),
+      findActiveById: jest.fn(),
       ...overrides,
     }) as unknown as RiotAccountRepository;
 
@@ -70,7 +70,7 @@ describe('RiotSyncService', () => {
 
   it('no new match ids → no queue.add calls, ranked still upserted', async () => {
     const mockAccount = createMockRiotAccount();
-    const findById = jest.fn().mockResolvedValue(mockAccount);
+    const findActiveById = jest.fn().mockResolvedValue(mockAccount);
     const discoverNewMatchIds = jest.fn().mockResolvedValue([]); // no new matches
     const add = jest.fn();
     const upsertMany = jest.fn().mockResolvedValue(undefined);
@@ -80,7 +80,7 @@ describe('RiotSyncService', () => {
 
     const service = new RiotSyncService(
       makeMockGateway({ getLeagueEntriesByPuuid }),
-      makeMockRiotAccountRepo({ findById }),
+      makeMockRiotAccountRepo({ findActiveById }),
       makeMockMatchDiscovery({ discoverNewMatchIds }),
       makeMockRankedEntryRepo({ upsertMany }),
       makeMockQueue({ add }),
@@ -89,7 +89,7 @@ describe('RiotSyncService', () => {
 
     await service.syncAccount('ra-1');
 
-    expect(findById).toHaveBeenCalledWith('ra-1');
+    expect(findActiveById).toHaveBeenCalledWith('ra-1');
     expect(discoverNewMatchIds).toHaveBeenCalledWith('puuid-1', Region.BR1);
     expect(add).not.toHaveBeenCalled();
     expect(upsertMany).toHaveBeenCalledWith('ra-1', [
@@ -99,7 +99,7 @@ describe('RiotSyncService', () => {
 
   it('new match ids → queue.add called once per id with jobId: matchId', async () => {
     const mockAccount = createMockRiotAccount();
-    const findById = jest.fn().mockResolvedValue(mockAccount);
+    const findActiveById = jest.fn().mockResolvedValue(mockAccount);
     const discoverNewMatchIds = jest.fn().mockResolvedValue(['match-1', 'match-2']);
     const add = jest.fn().mockResolvedValue(undefined);
     const upsertMany = jest.fn().mockResolvedValue(undefined);
@@ -107,7 +107,7 @@ describe('RiotSyncService', () => {
 
     const service = new RiotSyncService(
       makeMockGateway({ getLeagueEntriesByPuuid }),
-      makeMockRiotAccountRepo({ findById }),
+      makeMockRiotAccountRepo({ findActiveById }),
       makeMockMatchDiscovery({ discoverNewMatchIds }),
       makeMockRankedEntryRepo({ upsertMany }),
       makeMockQueue({ add }),
@@ -122,7 +122,7 @@ describe('RiotSyncService', () => {
   });
 
   it('account not found → no-op, no calls to gateway/queue, logs warning', async () => {
-    const findById = jest.fn().mockResolvedValue(null);
+    const findActiveById = jest.fn().mockResolvedValue(null);
     const discoverNewMatchIds = jest.fn();
     const add = jest.fn();
     const upsertMany = jest.fn();
@@ -131,7 +131,7 @@ describe('RiotSyncService', () => {
 
     const service = new RiotSyncService(
       makeMockGateway({ getLeagueEntriesByPuuid }),
-      makeMockRiotAccountRepo({ findById }),
+      makeMockRiotAccountRepo({ findActiveById }),
       makeMockMatchDiscovery({ discoverNewMatchIds }),
       makeMockRankedEntryRepo({ upsertMany }),
       makeMockQueue({ add }),
@@ -140,7 +140,7 @@ describe('RiotSyncService', () => {
 
     await service.syncAccount('nonexistent-id');
 
-    expect(findById).toHaveBeenCalledWith('nonexistent-id');
+    expect(findActiveById).toHaveBeenCalledWith('nonexistent-id');
     expect(discoverNewMatchIds).not.toHaveBeenCalled();
     expect(add).not.toHaveBeenCalled();
     expect(upsertMany).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe('RiotSyncService', () => {
 
   it('ranked entries correctly passed through to upsertMany', async () => {
     const mockAccount = createMockRiotAccount();
-    const findById = jest.fn().mockResolvedValue(mockAccount);
+    const findActiveById = jest.fn().mockResolvedValue(mockAccount);
     const discoverNewMatchIds = jest.fn().mockResolvedValue([]);
     const add = jest.fn();
     const upsertMany = jest.fn().mockResolvedValue(undefined);
@@ -167,7 +167,7 @@ describe('RiotSyncService', () => {
 
     const service = new RiotSyncService(
       makeMockGateway({ getLeagueEntriesByPuuid }),
-      makeMockRiotAccountRepo({ findById }),
+      makeMockRiotAccountRepo({ findActiveById }),
       makeMockMatchDiscovery({ discoverNewMatchIds }),
       makeMockRankedEntryRepo({ upsertMany }),
       makeMockQueue({ add }),

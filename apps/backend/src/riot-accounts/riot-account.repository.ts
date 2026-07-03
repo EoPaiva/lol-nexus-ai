@@ -30,7 +30,7 @@ export class RiotAccountRepository {
     return this.prisma.riotAccount.findMany({ where: { deletedAt: null } });
   }
 
-  findById(id: string): Promise<RiotAccount | null> {
-    return this.prisma.riotAccount.findUnique({ where: { id } });
+  findActiveById(id: string): Promise<RiotAccount | null> {
+    return this.prisma.riotAccount.findFirst({ where: { id, deletedAt: null } });
   }
 }

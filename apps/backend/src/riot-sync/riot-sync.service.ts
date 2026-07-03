@@ -20,7 +20,7 @@ export class RiotSyncService {
   ) {}
 
   async syncAccount(riotAccountId: string): Promise<void> {
-    const account = await this.riotAccountRepository.findById(riotAccountId);
+    const account = await this.riotAccountRepository.findActiveById(riotAccountId);
 
     if (!account) {
       this.logger.warn(
