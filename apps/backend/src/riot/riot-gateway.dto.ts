@@ -11,3 +11,12 @@ export interface RiotMatchDto {
   };
   info: Record<string, unknown>;
 }
+
+export interface RiotLeagueEntryDto {
+  queueType: string;
+  tier: string;
+  rank: string;
+  leaguePoints: number;
+  wins: number;
+  losses: number;
+}

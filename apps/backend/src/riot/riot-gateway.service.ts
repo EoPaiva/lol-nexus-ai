@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { RiotAccountDto, RiotMatchDto } from './riot-gateway.dto';
+import { RiotAccountDto, RiotMatchDto, RiotLeagueEntryDto } from './riot-gateway.dto';
 import { RiotCacheService } from './riot-cache.service';
 import { RiotCircuitBreakerService } from './riot-circuit-breaker.service';
 import { RiotHttpClient } from './riot-http-client.service';
@@ -51,6 +51,16 @@ export class RiotGatewayService {
     const cacheKey = `riot:match:${matchId}`;
     return this.cache.getOrSet(cacheKey, MATCH_TTL_SECONDS, () =>
       this.guarded(() => this.http.request<RiotMatchDto>(host, `/lol/match/v5/matches/${matchId}`)),
+    );
+  }
+
+  async getLeagueEntriesByPuuid(
+    puuid: string,
+    region: RiotPlatformRegion,
+  ): Promise<RiotLeagueEntryDto[]> {
+    const host = this.regionRouter.platformHost(region);
+    return this.guarded(() =>
+      this.http.request<RiotLeagueEntryDto[]>(host, `/lol/league/v4/entries/by-puuid/${puuid}`),
     );
   }
 

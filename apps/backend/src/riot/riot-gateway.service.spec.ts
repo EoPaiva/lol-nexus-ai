@@ -68,4 +68,30 @@ describe('RiotGatewayService', () => {
     expect(cache.getOrSet).toHaveBeenCalledWith('riot:match:BR1_1', 604_800, expect.any(Function));
     expect(http.request).toHaveBeenCalledWith('americas', '/lol/match/v5/matches/BR1_1');
   });
+
+  it('getLeagueEntriesByPuuid usa platformHost (não continentalHost) e passa pelo guarded', async () => {
+    http.request.mockResolvedValue([
+      { queueType: 'RANKED_SOLO_5x5', tier: 'DIAMOND', rank: 'I', leaguePoints: 75, wins: 100, losses: 50 },
+    ]);
+
+    const result = await gateway.getLeagueEntriesByPuuid('puuid-1', 'BR1');
+
+    expect(cache.getOrSet).not.toHaveBeenCalled();
+    expect(http.request).toHaveBeenCalledWith('br1', '/lol/league/v4/entries/by-puuid/puuid-1');
+    expect(circuitBreaker.execute).toHaveBeenCalledTimes(1);
+    expect(retry.execute).toHaveBeenCalledTimes(1);
+    expect(rateLimiter.acquire).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([
+      { queueType: 'RANKED_SOLO_5x5', tier: 'DIAMOND', rank: 'I', leaguePoints: 75, wins: 100, losses: 50 },
+    ]);
+  });
+
+  it('getLeagueEntriesByPuuid retorna array vazio quando não há entries', async () => {
+    http.request.mockResolvedValue([]);
+
+    const result = await gateway.getLeagueEntriesByPuuid('puuid-2', 'EUW1');
+
+    expect(http.request).toHaveBeenCalledWith('euw1', '/lol/league/v4/entries/by-puuid/puuid-2');
+    expect(result).toEqual([]);
+  });
 });
