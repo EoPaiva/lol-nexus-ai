@@ -81,4 +81,41 @@ describe('RiotAccountRepository', () => {
     expect(findMany).toHaveBeenCalledWith({ where: { deletedAt: null } });
     expect(result).toEqual([]);
   });
+
+  it('findById returns account by id', async () => {
+    const mockAccount = {
+      id: 'ra1',
+      puuid: 'puuid1',
+      userId: 'u1',
+      gameName: 'Player1',
+      tagLine: 'NA1',
+      region: Region.BR1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+    };
+    const findUnique = jest.fn().mockResolvedValue(mockAccount);
+    const prisma = {
+      riotAccount: { create: jest.fn(), findFirst: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn(), findUnique },
+    } as unknown as PrismaService;
+    const repo = new RiotAccountRepository(prisma);
+
+    const result = await repo.findById('ra1');
+
+    expect(findUnique).toHaveBeenCalledWith({ where: { id: 'ra1' } });
+    expect(result).toEqual(mockAccount);
+  });
+
+  it('findById returns null if account not found', async () => {
+    const findUnique = jest.fn().mockResolvedValue(null);
+    const prisma = {
+      riotAccount: { create: jest.fn(), findFirst: jest.fn(), findUniqueOrThrow: jest.fn(), update: jest.fn(), findMany: jest.fn(), findUnique },
+    } as unknown as PrismaService;
+    const repo = new RiotAccountRepository(prisma);
+
+    const result = await repo.findById('nonexistent');
+
+    expect(findUnique).toHaveBeenCalledWith({ where: { id: 'nonexistent' } });
+    expect(result).toBeNull();
+  });
 });
