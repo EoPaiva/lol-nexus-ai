@@ -1,150 +1,102 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service';
 import { MatchRepository } from './match.repository';
 
 describe('MatchRepository', () => {
-  let repository: MatchRepository;
-  let prisma: PrismaService;
-
-  beforeEach(async () => {
-    const mockPrisma = {
-      match: {
-        findUnique: jest.fn(),
-        upsert: jest.fn(),
-      },
-      matchParticipant: {
-        createMany: jest.fn(),
-      },
-      $transaction: jest.fn(),
-    };
-
-    const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        MatchRepository,
-        { provide: PrismaService, useValue: mockPrisma },
-      ],
-    }).compile();
-
-    repository = module.get<MatchRepository>(MatchRepository);
-    prisma = module.get<PrismaService>(PrismaService);
-  });
+  const makePrisma = (overrides: {
+    findUnique?: jest.Mock;
+    upsert?: jest.Mock;
+    createMany?: jest.Mock;
+    $transaction?: jest.Mock;
+  }): PrismaService =>
+    ({
+      match: { findUnique: overrides.findUnique ?? jest.fn(), upsert: overrides.upsert ?? jest.fn() },
+      matchParticipant: { createMany: overrides.createMany ?? jest.fn() },
+      $transaction: overrides.$transaction ?? jest.fn(),
+    }) as unknown as PrismaService;
 
   describe('exists', () => {
     it('retorna true quando match existe', async () => {
-      jest.spyOn(prisma.match, 'findUnique').mockResolvedValue({ id: 'BR1_123' } as any);
-      const result = await repository.exists('BR1_123');
+      const findUnique = jest.fn().mockResolvedValue({ id: 'BR1_123' });
+      const repo = new MatchRepository(makePrisma({ findUnique }));
+
+      const result = await repo.exists('BR1_123');
+
       expect(result).toBe(true);
-      expect(prisma.match.findUnique).toHaveBeenCalledWith({
-        where: { id: 'BR1_123' },
-        select: { id: true },
-      });
+      expect(findUnique).toHaveBeenCalledWith({ where: { id: 'BR1_123' }, select: { id: true } });
     });
 
     it('retorna false quando match não existe', async () => {
-      jest.spyOn(prisma.match, 'findUnique').mockResolvedValue(null);
-      const result = await repository.exists('BR1_999');
+      const findUnique = jest.fn().mockResolvedValue(null);
+      const repo = new MatchRepository(makePrisma({ findUnique }));
+
+      const result = await repo.exists('BR1_999');
+
       expect(result).toBe(false);
     });
   });
 
   describe('upsertWithParticipants', () => {
+    const match = {
+      id: 'BR1_123',
+      queueId: 420,
+      gameCreation: new Date('2026-07-03T10:00:00Z'),
+      gameDuration: 1800,
+      gameVersion: '14.13.1',
+      rawData: { test: true },
+    };
+
+    const participants = [
+      {
+        riotAccountId: 'acc1',
+        puuid: 'p1',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MID',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 250,
+        goldEarned: 15000,
+        visionScore: 25,
+        totalDamageToChampions: 20000,
+      },
+    ];
+
     it('chama transaction com upsert de match e createMany de participants', async () => {
-      const mockTx = {
-        match: { upsert: jest.fn().mockResolvedValue({}) },
-        matchParticipant: { createMany: jest.fn().mockResolvedValue({}) },
-      };
-      jest.spyOn(prisma, '$transaction' as any).mockImplementation(async (fn) => {
-        return fn(mockTx);
-      });
+      const txUpsert = jest.fn().mockResolvedValue({});
+      const txCreateMany = jest.fn().mockResolvedValue({});
+      const $transaction = jest.fn().mockImplementation((fn: (tx: unknown) => Promise<unknown>) =>
+        fn({ match: { upsert: txUpsert }, matchParticipant: { createMany: txCreateMany } }),
+      );
+      const repo = new MatchRepository(makePrisma({ $transaction }));
 
-      const match = {
-        id: 'BR1_123',
-        queueId: 420,
-        gameCreation: new Date('2026-07-03T10:00:00Z'),
-        gameDuration: 1800,
-        gameVersion: '14.13.1',
-        rawData: { test: true },
-      };
+      await repo.upsertWithParticipants(match, participants);
 
-      const participants = [
-        {
-          riotAccountId: 'acc1',
-          puuid: 'p1',
-          championId: 1,
-          championName: 'Annie',
-          teamId: 100,
-          lane: 'MID',
-          win: true,
-          kills: 5,
-          deaths: 2,
-          assists: 10,
-          cs: 250,
-          goldEarned: 15000,
-          visionScore: 25,
-          totalDamageToChampions: 20000,
-        },
-      ];
-
-      await repository.upsertWithParticipants(match, participants);
-
-      expect(prisma.$transaction).toHaveBeenCalled();
-      expect(mockTx.match.upsert).toHaveBeenCalledWith({
-        where: { id: 'BR1_123' },
-        create: match,
-        update: match,
-      });
-      expect(mockTx.matchParticipant.createMany).toHaveBeenCalledWith({
+      expect($transaction).toHaveBeenCalled();
+      expect(txUpsert).toHaveBeenCalledWith({ where: { id: 'BR1_123' }, create: match, update: match });
+      expect(txCreateMany).toHaveBeenCalledWith({
         data: participants.map((p) => ({ ...p, matchId: 'BR1_123' })),
         skipDuplicates: true,
       });
     });
 
     it('permite participantes sem riotAccountId (null)', async () => {
-      const mockTx = {
-        match: { upsert: jest.fn().mockResolvedValue({}) },
-        matchParticipant: { createMany: jest.fn().mockResolvedValue({}) },
-      };
-      jest.spyOn(prisma, '$transaction' as any).mockImplementation(async (fn) => {
-        return fn(mockTx);
-      });
+      const txUpsert = jest.fn().mockResolvedValue({});
+      const txCreateMany = jest.fn().mockResolvedValue({});
+      const $transaction = jest.fn().mockImplementation((fn: (tx: unknown) => Promise<unknown>) =>
+        fn({ match: { upsert: txUpsert }, matchParticipant: { createMany: txCreateMany } }),
+      );
+      const repo = new MatchRepository(makePrisma({ $transaction }));
 
-      const match = {
-        id: 'BR1_456',
-        queueId: 400,
-        gameCreation: new Date(),
-        gameDuration: 1200,
-        gameVersion: '14.13.0',
-        rawData: {},
-      };
+      const nullAccountMatch = { ...match, id: 'BR1_456' };
+      const nullAccountParticipants = [{ ...participants[0], riotAccountId: null, puuid: 'p2' }];
 
-      const participants = [
-        {
-          riotAccountId: null,
-          puuid: 'p2',
-          championId: 2,
-          championName: 'Ahri',
-          teamId: 200,
-          lane: 'MID',
-          win: false,
-          kills: 2,
-          deaths: 5,
-          assists: 3,
-          cs: 150,
-          goldEarned: 10000,
-          visionScore: 15,
-          totalDamageToChampions: 12000,
-        },
-      ];
+      await repo.upsertWithParticipants(nullAccountMatch, nullAccountParticipants);
 
-      await repository.upsertWithParticipants(match, participants);
-
-      expect(mockTx.matchParticipant.createMany).toHaveBeenCalledWith({
-        data: expect.arrayContaining([
-          expect.objectContaining({
-            riotAccountId: null,
-            matchId: 'BR1_456',
-          }),
-        ]),
+      expect(txCreateMany).toHaveBeenCalledWith({
+        data: expect.arrayContaining([expect.objectContaining({ riotAccountId: null, matchId: 'BR1_456' })]),
         skipDuplicates: true,
       });
     });
