@@ -24,6 +24,7 @@ describe('GET /health (e2e)', () => {
     expect(res.body.status).toBe('ok');
     expect(res.body.details.database.status).toBe('up');
     expect(res.body.details.redis.status).toBe('up');
+    expect(res.body.details.riot.status).toBe('up');
   });
 
   it('devolve o header x-correlation-id', async () => {
