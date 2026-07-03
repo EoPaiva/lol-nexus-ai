@@ -25,6 +25,12 @@ pnpm --filter @lol-nexus/backend test:e2e   # integração/e2e (requer docker)
 pnpm --filter @lol-nexus/backend lint
 ```
 
+## Comandos do Discord
+
+- `/ping` — verifica a latência do bot
+- `/vincular <nome> <tag> <regiao>` — vincula sua conta Riot ao seu Discord
+- `/perfil` — mostra sua conta Riot vinculada
+
 ## Documentação
 
 - `docs/LoL-Nexus-AI-Documento-01-Product-Vision.md` — visão de produto
