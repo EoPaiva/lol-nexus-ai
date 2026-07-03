@@ -1,22 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { HealthCheckError, HealthIndicator, HealthIndicatorResult } from '@nestjs/terminus';
 import Redis from 'ioredis';
-import { AppConfigService } from '../config/app-config.service';
+import { REDIS_CLIENT } from '../redis/redis.constants';
 
 @Injectable()
 export class RedisHealthIndicator extends HealthIndicator {
-  constructor(private readonly config: AppConfigService) {
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {
     super();
   }
 
   async isHealthy(key: string): Promise<HealthIndicatorResult> {
-    const client = new Redis(this.config.redisUrl, {
-      lazyConnect: true,
-      maxRetriesPerRequest: 1,
-    });
     try {
-      await client.connect();
-      const pong = await client.ping();
+      const pong = await this.redis.ping();
       if (pong !== 'PONG') {
         const pongStr = String(pong);
         throw new Error(`resposta inesperada: ${pongStr}`);
@@ -24,8 +19,6 @@ export class RedisHealthIndicator extends HealthIndicator {
       return this.getStatus(key, true);
     } catch {
       throw new HealthCheckError('Redis indisponível', this.getStatus(key, false));
-    } finally {
-      client.disconnect();
     }
   }
 }
