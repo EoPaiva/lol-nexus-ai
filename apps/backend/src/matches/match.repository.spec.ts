@@ -35,6 +35,38 @@ describe('MatchRepository', () => {
     });
   });
 
+  describe('findById', () => {
+    it('retorna o match completo quando existe', async () => {
+      const mockMatch = {
+        id: 'BR1_123',
+        queueId: 420,
+        gameCreation: new Date('2026-07-03T10:00:00Z'),
+        gameDuration: 1800,
+        gameVersion: '14.13.1',
+        rawData: { test: true },
+        createdAt: new Date('2026-07-03T10:30:00Z'),
+        updatedAt: new Date('2026-07-03T10:30:00Z'),
+        deletedAt: null,
+      };
+      const findUnique = jest.fn().mockResolvedValue(mockMatch);
+      const repo = new MatchRepository(makePrisma({ findUnique }));
+
+      const result = await repo.findById('BR1_123');
+
+      expect(result).toEqual(mockMatch);
+      expect(findUnique).toHaveBeenCalledWith({ where: { id: 'BR1_123' } });
+    });
+
+    it('retorna null quando match não existe', async () => {
+      const findUnique = jest.fn().mockResolvedValue(null);
+      const repo = new MatchRepository(makePrisma({ findUnique }));
+
+      const result = await repo.findById('BR1_999');
+
+      expect(result).toBeNull();
+    });
+  });
+
   describe('upsertWithParticipants', () => {
     const match = {
       id: 'BR1_123',
