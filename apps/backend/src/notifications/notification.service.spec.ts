@@ -1,0 +1,308 @@
+/* eslint-disable @typescript-eslint/unbound-method */
+import { Client } from 'discord.js';
+import { NotificationService } from './notification.service';
+import { MatchParticipantRepository } from '../match-participants/match-participant.repository';
+import { RiotAccountRepository } from '../riot-accounts/riot-account.repository';
+import { UserRepository } from '../users/user.repository';
+import { PostGameReportService } from '../post-game-report/post-game-report.service';
+import { EmbedFactory } from '../discord/ui/embed-factory';
+import { LoggerService } from '../logger/logger.service';
+import type { MatchParticipant } from '@prisma/client';
+import type { PostGameReportDto } from '../post-game-report/post-game-report.dto';
+
+describe('NotificationService', () => {
+  let service: NotificationService;
+  let mockMatchParticipants: MatchParticipantRepository;
+  let mockRiotAccounts: RiotAccountRepository;
+  let mockUsers: UserRepository;
+  let mockPostGameReport: PostGameReportService;
+  let mockEmbeds: EmbedFactory;
+  let mockClient: Client;
+  let mockLogger: LoggerService;
+
+  const matchId = 'match-123';
+  const riotAccountId1 = 'riot-acc-1';
+  const riotAccountId2 = 'riot-acc-2';
+  const userId1 = 'user-1';
+  const userId2 = 'user-2';
+  const discordId1 = '111111111111111111';
+  const discordId2 = '222222222222222222';
+
+  const createParticipant = (overrides: Partial<MatchParticipant> = {}): MatchParticipant => ({
+    id: 'p1',
+    matchId,
+    riotAccountId: riotAccountId1,
+    puuid: 'puuid1',
+    championId: 103,
+    championName: 'Ahri',
+    kills: 5,
+    deaths: 1,
+    assists: 10,
+    cs: 250,
+    goldEarned: 12000,
+    visionScore: 25,
+    totalDamageToChampions: 15000,
+    teamId: 1,
+    lane: 'MID',
+    win: true,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    deletedAt: null,
+    ...overrides,
+  });
+
+  beforeEach(() => {
+    mockMatchParticipants = {
+      findByMatchId: jest.fn(),
+    } as unknown as MatchParticipantRepository;
+
+    mockRiotAccounts = {
+      findActiveById: jest.fn(),
+    } as unknown as RiotAccountRepository;
+
+    mockUsers = {
+      findById: jest.fn(),
+    } as unknown as UserRepository;
+
+    mockPostGameReport = {
+      buildReport: jest.fn(),
+    } as unknown as PostGameReportService;
+
+    mockEmbeds = {
+      postGameReport: jest.fn(),
+    } as unknown as EmbedFactory;
+
+    mockClient = {
+      users: {
+        fetch: jest.fn(),
+      },
+    } as unknown as Client;
+
+    mockLogger = {
+      warn: jest.fn(),
+    } as unknown as LoggerService;
+
+    service = new NotificationService(
+      mockMatchParticipants,
+      mockRiotAccounts,
+      mockUsers,
+      mockPostGameReport,
+      mockEmbeds,
+      mockClient,
+      mockLogger,
+    );
+  });
+
+  describe('notifyNewMatch', () => {
+    it('should notify 2 linked participants with embeds', async () => {
+      // Arrange
+      const participant1 = createParticipant({ riotAccountId: riotAccountId1 });
+      const participant2 = createParticipant({
+        id: 'p2',
+        riotAccountId: riotAccountId2,
+        puuid: 'puuid2',
+      });
+
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([
+        participant1,
+        participant2,
+      ]);
+
+      const riotAccount1 = { id: riotAccountId1, userId: userId1 };
+      const riotAccount2 = { id: riotAccountId2, userId: userId2 };
+      (mockRiotAccounts.findActiveById as jest.Mock)
+        .mockResolvedValueOnce(riotAccount1)
+        .mockResolvedValueOnce(riotAccount2);
+
+      const user1 = { id: userId1, discordId: discordId1 };
+      const user2 = { id: userId2, discordId: discordId2 };
+      (mockUsers.findById as jest.Mock)
+        .mockResolvedValueOnce(user1)
+        .mockResolvedValueOnce(user2);
+
+      const report1: PostGameReportDto = {
+        matchId,
+        win: true,
+        championName: 'Ahri',
+        kills: 5,
+        deaths: 1,
+        assists: 10,
+        kda: 15,
+        csPerMin: 5,
+        goldPerMin: 1200,
+        visionScore: 25,
+        killParticipation: 0.8,
+        comparison: null,
+      };
+
+      const report2: PostGameReportDto = { ...report1 };
+      (mockPostGameReport.buildReport as jest.Mock)
+        .mockResolvedValueOnce(report1)
+        .mockResolvedValueOnce(report2);
+
+      const embed1 = { title: 'Victory' };
+      const embed2 = { title: 'Victory' };
+      (mockEmbeds.postGameReport as jest.Mock)
+        .mockReturnValueOnce(embed1)
+        .mockReturnValueOnce(embed2);
+
+      const mockUser1 = { send: jest.fn().mockResolvedValue({}) };
+      const mockUser2 = { send: jest.fn().mockResolvedValue({}) };
+      (mockClient.users.fetch as jest.Mock)
+        .mockResolvedValueOnce(mockUser1)
+        .mockResolvedValueOnce(mockUser2);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert
+      expect((mockMatchParticipants.findByMatchId as jest.Mock)).toHaveBeenCalledWith(matchId);
+      expect((mockRiotAccounts.findActiveById as jest.Mock)).toHaveBeenCalledTimes(2);
+      expect((mockUsers.findById as jest.Mock)).toHaveBeenCalledTimes(2);
+      expect((mockPostGameReport.buildReport as jest.Mock)).toHaveBeenCalledTimes(2);
+      expect((mockEmbeds.postGameReport as jest.Mock)).toHaveBeenCalledTimes(2);
+      expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId1);
+      expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId2);
+      expect((mockUser1.send)).toHaveBeenCalledWith({ embeds: [embed1] });
+      expect((mockUser2.send)).toHaveBeenCalledWith({ embeds: [embed2] });
+    });
+
+    it('should skip unlinked participant (riotAccountId is null)', async () => {
+      // Arrange
+      const linkedParticipant = createParticipant({ riotAccountId: riotAccountId1 });
+      const unlinkedParticipant = createParticipant({
+        id: 'p2',
+        riotAccountId: null,
+        puuid: 'puuid2',
+      });
+
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([
+        linkedParticipant,
+        unlinkedParticipant,
+      ]);
+
+      const riotAccount = { id: riotAccountId1, userId: userId1 };
+      (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+      const user = { id: userId1, discordId: discordId1 };
+      (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+      const report: PostGameReportDto = {
+        matchId,
+        win: true,
+        championName: 'Ahri',
+        kills: 5,
+        deaths: 1,
+        assists: 10,
+        kda: 15,
+        csPerMin: 5,
+        goldPerMin: 1200,
+        visionScore: 25,
+        killParticipation: 0.8,
+        comparison: null,
+      };
+
+      (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+      const embed = { title: 'Victory' };
+      (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(embed);
+
+      const mockUser = { send: jest.fn().mockResolvedValue({}) };
+      (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert
+      expect((mockRiotAccounts.findActiveById as jest.Mock)).toHaveBeenCalledTimes(1);
+      expect((mockRiotAccounts.findActiveById as jest.Mock)).toHaveBeenCalledWith(riotAccountId1);
+      expect((mockPostGameReport.buildReport as jest.Mock)).toHaveBeenCalledTimes(1);
+      expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledTimes(1);
+    });
+
+    it('should handle send failure for one participant and notify the other', async () => {
+      // Arrange
+      const participant1 = createParticipant({ riotAccountId: riotAccountId1 });
+      const participant2 = createParticipant({
+        id: 'p2',
+        riotAccountId: riotAccountId2,
+        puuid: 'puuid2',
+      });
+
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([
+        participant1,
+        participant2,
+      ]);
+
+      const riotAccount1 = { id: riotAccountId1, userId: userId1 };
+      const riotAccount2 = { id: riotAccountId2, userId: userId2 };
+      (mockRiotAccounts.findActiveById as jest.Mock)
+        .mockResolvedValueOnce(riotAccount1)
+        .mockResolvedValueOnce(riotAccount2);
+
+      const user1 = { id: userId1, discordId: discordId1 };
+      const user2 = { id: userId2, discordId: discordId2 };
+      (mockUsers.findById as jest.Mock)
+        .mockResolvedValueOnce(user1)
+        .mockResolvedValueOnce(user2);
+
+      const report: PostGameReportDto = {
+        matchId,
+        win: true,
+        championName: 'Ahri',
+        kills: 5,
+        deaths: 1,
+        assists: 10,
+        kda: 15,
+        csPerMin: 5,
+        goldPerMin: 1200,
+        visionScore: 25,
+        killParticipation: 0.8,
+        comparison: null,
+      };
+
+      (mockPostGameReport.buildReport as jest.Mock)
+        .mockResolvedValueOnce(report)
+        .mockResolvedValueOnce(report);
+
+      const embed = { title: 'Victory' };
+      (mockEmbeds.postGameReport as jest.Mock)
+        .mockReturnValueOnce(embed)
+        .mockReturnValueOnce(embed);
+
+      const mockUser1 = { send: jest.fn().mockRejectedValue(new Error('DM closed')) };
+      const mockUser2 = { send: jest.fn().mockResolvedValue({}) };
+      (mockClient.users.fetch as jest.Mock)
+        .mockResolvedValueOnce(mockUser1)
+        .mockResolvedValueOnce(mockUser2);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert - both should be attempted despite first one failing
+      expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledTimes(2);
+      expect((mockUser1.send)).toHaveBeenCalled();
+      expect((mockUser2.send)).toHaveBeenCalled();
+      // Logger should warn about the failed notification
+      expect((mockLogger.warn as jest.Mock)).toHaveBeenCalled();
+    });
+
+    it('should skip participant when findActiveById returns null', async () => {
+      // Arrange
+      const participant = createParticipant({ riotAccountId: riotAccountId1 });
+
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+      // Simulate account that was deleted between match import and notification
+      (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(null);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert
+      expect((mockRiotAccounts.findActiveById as jest.Mock)).toHaveBeenCalledWith(riotAccountId1);
+      expect((mockUsers.findById as jest.Mock)).not.toHaveBeenCalled();
+      expect((mockPostGameReport.buildReport as jest.Mock)).not.toHaveBeenCalled();
+      expect((mockLogger.warn as jest.Mock)).toHaveBeenCalled();
+    });
+  });
+});

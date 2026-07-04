@@ -33,6 +33,6 @@ import { EmbedFactory } from './ui/embed-factory';
     InteractionHandlerService,
     DiscordClientService,
   ],
-  exports: [DiscordClientService, DISCORD_CLIENT],
+  exports: [DiscordClientService, DISCORD_CLIENT, EmbedFactory],
 })
 export class DiscordModule {}
