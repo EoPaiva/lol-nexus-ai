@@ -1,4 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppConfigModule } from './config/app-config.module';
 import { DiscordModule } from './discord/discord.module';
 import { HealthModule } from './health/health.module';
@@ -10,10 +11,11 @@ import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
 import { RiotModule } from './riot/riot.module';
 import { RiotSyncModule } from './riot-sync/riot-sync.module';
+import { SchedulerModule } from './scheduler/scheduler.module';
 import { UsersModule } from './users/users.module';
 
 @Module({
-  imports: [AppConfigModule, LoggerModule, PrismaModule, UsersModule, HealthModule, DiscordModule, RedisModule, RiotModule, QueueModule, MatchImportModule, RiotSyncModule],
+  imports: [AppConfigModule, LoggerModule, PrismaModule, UsersModule, HealthModule, DiscordModule, RedisModule, RiotModule, QueueModule, MatchImportModule, RiotSyncModule, ScheduleModule.forRoot(), SchedulerModule],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
