@@ -17,13 +17,21 @@ export class RankedEntryRepository {
     }>,
   ): Promise<void> {
     return this.prisma.$transaction(
-      entries.map((entry) =>
-        this.prisma.rankedEntry.upsert({
+      entries.map((entry) => {
+        const fields = {
+          queueType: entry.queueType,
+          tier: entry.tier,
+          rank: entry.rank,
+          leaguePoints: entry.leaguePoints,
+          wins: entry.wins,
+          losses: entry.losses,
+        };
+        return this.prisma.rankedEntry.upsert({
           where: { riotAccountId_queueType: { riotAccountId, queueType: entry.queueType } },
-          create: { riotAccountId, ...entry },
-          update: entry,
-        }),
-      ),
+          create: { riotAccountId, ...fields },
+          update: fields,
+        });
+      }),
     ).then(() => undefined);
   }
 }

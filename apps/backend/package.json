@@ -9,7 +9,8 @@
     "test": "jest",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "postinstall": "prisma generate",
-    "verify:riot": "ts-node scripts/verify-riot-gateway.ts"
+    "verify:riot": "ts-node scripts/verify-riot-gateway.ts",
+    "verify:sync": "ts-node scripts/verify-riot-sync.ts"
   },
   "dependencies": {
     "@nestjs/bullmq": "^11.0.4",

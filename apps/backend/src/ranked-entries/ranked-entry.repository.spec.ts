@@ -44,6 +44,51 @@ describe('RankedEntryRepository', () => {
       });
     });
 
+    it('descarta campos extras da resposta real da Riot API (League-V4 traz puuid/veteran/inactive/freshBlood/hotStreak/leagueId/summonerId, que nao existem no schema RankedEntry)', async () => {
+      const upsert = jest.fn().mockReturnValue(Promise.resolve({}));
+      const $transaction = jest.fn().mockImplementation((calls: unknown[]) => Promise.all(calls));
+      const repo = new RankedEntryRepository(makePrisma({ upsert, $transaction }));
+
+      const entryWithExtraFields = {
+        queueType: 'RANKED_SOLO_5x5',
+        tier: 'EMERALD',
+        rank: 'IV',
+        leaguePoints: 10,
+        wins: 2,
+        losses: 3,
+        puuid: 'g82T2Rx7hBFYAvm8WH_-n8YMIGYBQH_H3flveqAZ4oo7vFRe3oeWjhaPnsKZGY_TZjJ3MtPpqZVKlg',
+        leagueId: 'some-league-id',
+        summonerId: 'some-summoner-id',
+        veteran: false,
+        inactive: false,
+        freshBlood: false,
+        hotStreak: false,
+      };
+
+      await repo.upsertMany('acc999', [entryWithExtraFields]);
+
+      expect(upsert).toHaveBeenCalledWith({
+        where: { riotAccountId_queueType: { riotAccountId: 'acc999', queueType: 'RANKED_SOLO_5x5' } },
+        create: {
+          riotAccountId: 'acc999',
+          queueType: 'RANKED_SOLO_5x5',
+          tier: 'EMERALD',
+          rank: 'IV',
+          leaguePoints: 10,
+          wins: 2,
+          losses: 3,
+        },
+        update: {
+          queueType: 'RANKED_SOLO_5x5',
+          tier: 'EMERALD',
+          rank: 'IV',
+          leaguePoints: 10,
+          wins: 2,
+          losses: 3,
+        },
+      });
+    });
+
     it('retorna undefined após sucesso', async () => {
       const upsert = jest.fn().mockReturnValue(Promise.resolve({}));
       const $transaction = jest.fn().mockResolvedValue([{}]);
