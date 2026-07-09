@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 export class UserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(data: { discordId: string }): Promise<User> {
+  create(data: { discordId: string; guildId?: string }): Promise<User> {
     return this.prisma.user.create({ data });
   }
 
@@ -23,6 +23,13 @@ export class UserRepository {
     return this.prisma.user.update({
       where: { id },
       data: { deletedAt: new Date(), discordId: `deleted:${id}:${current.discordId}` },
+    });
+  }
+
+  updateGuildId(id: string, guildId: string): Promise<User> {
+    return this.prisma.user.update({
+      where: { id },
+      data: { guildId },
     });
   }
 }

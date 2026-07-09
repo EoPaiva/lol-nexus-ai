@@ -24,6 +24,7 @@ enum Region {
 model User {
   id           String        @id @default(uuid())
   discordId    String        @unique
+  guildId      String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   deletedAt    DateTime?
@@ -128,5 +129,16 @@ model CoachAdvice {
 
   @@unique([riotAccountId, matchId])
   @@index([riotAccountId])
+  @@index([deletedAt])
+}
+
+model GuildConfig {
+  id                    String    @id @default(uuid())
+  guildId               String    @unique
+  notificationChannelId String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
+
   @@index([deletedAt])
 }
