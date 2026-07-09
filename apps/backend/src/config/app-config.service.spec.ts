@@ -43,9 +43,10 @@ describe('AppConfigService', () => {
     await moduleRef.close();
   });
 
-  it('converte RIOT_API_KEY e DISCORD_TOKEN vazios em undefined', async () => {
+  it('converte RIOT_API_KEY, DISCORD_TOKEN e ANTHROPIC_API_KEY vazios em undefined', async () => {
     process.env.RIOT_API_KEY = '';
     process.env.DISCORD_TOKEN = '';
+    process.env.ANTHROPIC_API_KEY = '';
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
