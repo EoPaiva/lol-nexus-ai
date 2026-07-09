@@ -5,6 +5,7 @@ import { UsersModule } from '../users/users.module';
 import { PostGameReportModule } from '../post-game-report/post-game-report.module';
 import { DiscordModule } from '../discord/discord.module';
 import { AiCoachModule } from '../ai-coach/ai-coach.module';
+import { GuildConfigModule } from '../guild-config/guild-config.module';
 import { NotificationService } from './notification.service';
 
 @Module({
@@ -15,6 +16,7 @@ import { NotificationService } from './notification.service';
     PostGameReportModule,
     DiscordModule,
     AiCoachModule,
+    GuildConfigModule,
   ],
   providers: [NotificationService],
   exports: [NotificationService],

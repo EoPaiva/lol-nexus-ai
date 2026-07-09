@@ -8,6 +8,7 @@ import { PostGameReportService } from '../post-game-report/post-game-report.serv
 import { EmbedFactory } from '../discord/ui/embed-factory';
 import { LoggerService } from '../logger/logger.service';
 import { AiCoachService } from '../ai-coach/ai-coach.service';
+import { GuildConfigRepository } from '../guild-config/guild-config.repository';
 import type { MatchParticipant } from '@prisma/client';
 import type { PostGameReportDto } from '../post-game-report/post-game-report.dto';
 import type { CoachAnalysisDto } from '../ai-coach/coach-analysis.dto';
@@ -22,6 +23,7 @@ describe('NotificationService', () => {
   let mockClient: Client;
   let mockLogger: LoggerService;
   let mockAiCoach: AiCoachService;
+  let mockGuildConfigs: GuildConfigRepository;
 
   const matchId = 'match-123';
   const riotAccountId1 = 'riot-acc-1';
@@ -80,6 +82,9 @@ describe('NotificationService', () => {
       users: {
         fetch: jest.fn(),
       },
+      channels: {
+        fetch: jest.fn(),
+      },
     } as unknown as Client;
 
     mockLogger = {
@@ -90,6 +95,10 @@ describe('NotificationService', () => {
       analyzeMatch: jest.fn(),
     } as unknown as AiCoachService;
 
+    mockGuildConfigs = {
+      findByGuildId: jest.fn(),
+    } as unknown as GuildConfigRepository;
+
     service = new NotificationService(
       mockMatchParticipants,
       mockRiotAccounts,
@@ -99,6 +108,7 @@ describe('NotificationService', () => {
       mockClient,
       mockLogger,
       mockAiCoach,
+      mockGuildConfigs,
     );
   });
 
@@ -500,6 +510,330 @@ describe('NotificationService', () => {
           matchId,
         })
       );
+    });
+
+    describe('resolveTarget - routing to channel vs. DM', () => {
+      it('should send to DM when user has no guildId (regression guard)', async () => {
+        // Arrange
+        const participant = createParticipant({ riotAccountId: riotAccountId1 });
+        (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+        const riotAccount = { id: riotAccountId1, userId: userId1 };
+        (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+        const user = { id: userId1, discordId: discordId1, guildId: null };
+        (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+        const report: PostGameReportDto = {
+          matchId,
+          win: true,
+          championName: 'Ahri',
+          kills: 5,
+          deaths: 1,
+          assists: 10,
+          kda: 15,
+          csPerMin: 5,
+          goldPerMin: 1200,
+          visionScore: 25,
+          killParticipation: 0.8,
+          comparison: null,
+        };
+        (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+        const statsEmbed = { title: 'Victory' };
+        (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+        const mockUser = { send: jest.fn().mockResolvedValue({}) };
+        (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+        // Act
+        await service.notifyNewMatch(matchId);
+
+        // Assert - guildConfigs.findByGuildId should NEVER be called (short-circuit optimization)
+        expect((mockGuildConfigs.findByGuildId as jest.Mock)).not.toHaveBeenCalled();
+        // DM path should be used
+        expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId1);
+        expect(mockUser.send).toHaveBeenCalled();
+      });
+
+      it('should fall back to DM when guildId is set but guildConfig not found', async () => {
+        // Arrange
+        const participant = createParticipant({ riotAccountId: riotAccountId1 });
+        (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+        const riotAccount = { id: riotAccountId1, userId: userId1 };
+        (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+        const user = { id: userId1, discordId: discordId1, guildId: 'guild-123' };
+        (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+        // GuildConfig doesn't exist
+        (mockGuildConfigs.findByGuildId as jest.Mock).mockResolvedValue(null);
+
+        const report: PostGameReportDto = {
+          matchId,
+          win: true,
+          championName: 'Ahri',
+          kills: 5,
+          deaths: 1,
+          assists: 10,
+          kda: 15,
+          csPerMin: 5,
+          goldPerMin: 1200,
+          visionScore: 25,
+          killParticipation: 0.8,
+          comparison: null,
+        };
+        (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+        const statsEmbed = { title: 'Victory' };
+        (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+        const mockUser = { send: jest.fn().mockResolvedValue({}) };
+        (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+        // Act
+        await service.notifyNewMatch(matchId);
+
+        // Assert
+        expect((mockGuildConfigs.findByGuildId as jest.Mock)).toHaveBeenCalledWith('guild-123');
+        expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId1);
+        expect(mockUser.send).toHaveBeenCalled();
+      });
+
+      it('should fall back to DM when guildId is set but notificationChannelId is null', async () => {
+        // Arrange
+        const participant = createParticipant({ riotAccountId: riotAccountId1 });
+        (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+        const riotAccount = { id: riotAccountId1, userId: userId1 };
+        (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+        const user = { id: userId1, discordId: discordId1, guildId: 'guild-123' };
+        (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+        // GuildConfig exists but notificationChannelId is null
+        (mockGuildConfigs.findByGuildId as jest.Mock).mockResolvedValue({
+          id: 'config-1',
+          guildId: 'guild-123',
+          notificationChannelId: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        });
+
+        const report: PostGameReportDto = {
+          matchId,
+          win: true,
+          championName: 'Ahri',
+          kills: 5,
+          deaths: 1,
+          assists: 10,
+          kda: 15,
+          csPerMin: 5,
+          goldPerMin: 1200,
+          visionScore: 25,
+          killParticipation: 0.8,
+          comparison: null,
+        };
+        (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+        const statsEmbed = { title: 'Victory' };
+        (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+        const mockUser = { send: jest.fn().mockResolvedValue({}) };
+        (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+        // Act
+        await service.notifyNewMatch(matchId);
+
+        // Assert
+        expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId1);
+        expect(mockUser.send).toHaveBeenCalled();
+      });
+
+      it('should send to channel when guildId is set and channel is text-based', async () => {
+        // Arrange
+        const participant = createParticipant({ riotAccountId: riotAccountId1 });
+        (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+        const riotAccount = { id: riotAccountId1, userId: userId1 };
+        (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+        const user = { id: userId1, discordId: discordId1, guildId: 'guild-123' };
+        (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+        const channelId = 'channel-456';
+        (mockGuildConfigs.findByGuildId as jest.Mock).mockResolvedValue({
+          id: 'config-1',
+          guildId: 'guild-123',
+          notificationChannelId: channelId,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        });
+
+        const mockChannel = {
+          isTextBased: jest.fn().mockReturnValue(true),
+          send: jest.fn().mockResolvedValue({}),
+        };
+        (mockClient.channels.fetch as jest.Mock).mockResolvedValue(mockChannel);
+
+        const report: PostGameReportDto = {
+          matchId,
+          win: true,
+          championName: 'Ahri',
+          kills: 5,
+          deaths: 1,
+          assists: 10,
+          kda: 15,
+          csPerMin: 5,
+          goldPerMin: 1200,
+          visionScore: 25,
+          killParticipation: 0.8,
+          comparison: null,
+        };
+        (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+        const statsEmbed = { title: 'Victory' };
+        (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+        const coachAnalysis: CoachAnalysisDto = {
+          matchId,
+          summary: 'Boa partida',
+          mistakes: ['Ser agressivo'],
+          strengths: ['Bom farm'],
+          nextSteps: ['Focar em vision'],
+          promptVersion: 'v1',
+        };
+        (mockAiCoach.analyzeMatch as jest.Mock).mockResolvedValue(coachAnalysis);
+
+        const coachEmbed = { title: 'Coach Analysis' };
+        (mockEmbeds.coachAnalysis as jest.Mock).mockReturnValue(coachEmbed);
+
+        // Act
+        await service.notifyNewMatch(matchId);
+
+        // Assert - both embeds sent to channel, DM fetch never called
+        expect((mockClient.users.fetch as jest.Mock)).not.toHaveBeenCalled();
+        expect((mockClient.channels.fetch as jest.Mock)).toHaveBeenCalledWith(channelId);
+        expect(mockChannel.send).toHaveBeenCalledTimes(2);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((mockChannel.send as any).mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((mockChannel.send as any).mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
+      });
+
+      it('should fall back to DM when channel exists but is not text-based', async () => {
+        // Arrange
+        const participant = createParticipant({ riotAccountId: riotAccountId1 });
+        (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+        const riotAccount = { id: riotAccountId1, userId: userId1 };
+        (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+        const user = { id: userId1, discordId: discordId1, guildId: 'guild-123' };
+        (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+        const channelId = 'channel-456';
+        (mockGuildConfigs.findByGuildId as jest.Mock).mockResolvedValue({
+          id: 'config-1',
+          guildId: 'guild-123',
+          notificationChannelId: channelId,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        });
+
+        // Channel exists but is not text-based (e.g., voice channel)
+        const mockVoiceChannel = {
+          isTextBased: jest.fn().mockReturnValue(false),
+        };
+        (mockClient.channels.fetch as jest.Mock).mockResolvedValue(mockVoiceChannel);
+
+        const report: PostGameReportDto = {
+          matchId,
+          win: true,
+          championName: 'Ahri',
+          kills: 5,
+          deaths: 1,
+          assists: 10,
+          kda: 15,
+          csPerMin: 5,
+          goldPerMin: 1200,
+          visionScore: 25,
+          killParticipation: 0.8,
+          comparison: null,
+        };
+        (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+        const statsEmbed = { title: 'Victory' };
+        (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+        const mockUser = { send: jest.fn().mockResolvedValue({}) };
+        (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+        // Act
+        await service.notifyNewMatch(matchId);
+
+        // Assert
+        expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId1);
+        expect(mockUser.send).toHaveBeenCalled();
+      });
+
+      it('should fall back to DM when channel fetch returns null', async () => {
+        // Arrange
+        const participant = createParticipant({ riotAccountId: riotAccountId1 });
+        (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+        const riotAccount = { id: riotAccountId1, userId: userId1 };
+        (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+        const user = { id: userId1, discordId: discordId1, guildId: 'guild-123' };
+        (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+        const channelId = 'channel-456';
+        (mockGuildConfigs.findByGuildId as jest.Mock).mockResolvedValue({
+          id: 'config-1',
+          guildId: 'guild-123',
+          notificationChannelId: channelId,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        });
+
+        // Channel has been deleted
+        (mockClient.channels.fetch as jest.Mock).mockResolvedValue(null);
+
+        const report: PostGameReportDto = {
+          matchId,
+          win: true,
+          championName: 'Ahri',
+          kills: 5,
+          deaths: 1,
+          assists: 10,
+          kda: 15,
+          csPerMin: 5,
+          goldPerMin: 1200,
+          visionScore: 25,
+          killParticipation: 0.8,
+          comparison: null,
+        };
+        (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+        const statsEmbed = { title: 'Victory' };
+        (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+        const mockUser = { send: jest.fn().mockResolvedValue({}) };
+        (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+        // Act
+        await service.notifyNewMatch(matchId);
+
+        // Assert
+        expect((mockClient.users.fetch as jest.Mock)).toHaveBeenCalledWith(discordId1);
+        expect(mockUser.send).toHaveBeenCalled();
+      });
     });
   });
 });
