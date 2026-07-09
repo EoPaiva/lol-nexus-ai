@@ -179,7 +179,10 @@ describe('CoachAdviceRepository (integração)', () => {
       await matchRepository.upsertWithParticipants(match, participants);
     }
 
-    // Create coach advice for each match (except current)
+    // Create coach advice for each match (except current). createdAt has only
+    // millisecond precision (TIMESTAMP(3)), so a small delay between inserts
+    // guarantees distinct timestamps and deterministic ORDER BY createdAt DESC
+    // even on fast CI runners where sequential inserts can land in the same ms.
     for (let i = 0; i < 3; i++) {
       await repository.create({
         riotAccountId: account.id,
@@ -187,6 +190,7 @@ describe('CoachAdviceRepository (integração)', () => {
         summary: `Summary ${i + 1}`,
         analysis: { test: true },
       });
+      await new Promise((resolve) => setTimeout(resolve, 5));
     }
 
     // Exclude the current match and get recent ones
