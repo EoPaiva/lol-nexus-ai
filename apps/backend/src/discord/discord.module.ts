@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { Client, GatewayIntentBits } from 'discord.js';
 import { AccountLinkingModule } from '../account-linking/account-linking.module';
+import { GuildConfigModule } from '../guild-config/guild-config.module';
 import { CommandDeployerService } from './command-deployer.service';
 import { CommandRegistryService } from './command-registry.service';
+import { ConfigurarCanalCommand } from './commands/configurar-canal.command';
 import { PingCommand } from './commands/ping.command';
 import { PerfilCommand } from './commands/perfil.command';
 import { VincularCommand } from './commands/vincular.command';
@@ -13,7 +15,7 @@ import { InteractionHandlerService } from './interaction-handler.service';
 import { EmbedFactory } from './ui/embed-factory';
 
 @Module({
-  imports: [AccountLinkingModule],
+  imports: [AccountLinkingModule, GuildConfigModule],
   providers: [
     {
       provide: DISCORD_CLIENT,
@@ -23,10 +25,11 @@ import { EmbedFactory } from './ui/embed-factory';
     PingCommand,
     VincularCommand,
     PerfilCommand,
+    ConfigurarCanalCommand,
     {
       provide: SLASH_COMMANDS,
-      useFactory: (ping: PingCommand, vincular: VincularCommand, perfil: PerfilCommand) => [ping, vincular, perfil],
-      inject: [PingCommand, VincularCommand, PerfilCommand],
+      useFactory: (ping: PingCommand, vincular: VincularCommand, perfil: PerfilCommand, configurarCanal: ConfigurarCanalCommand) => [ping, vincular, perfil, configurarCanal],
+      inject: [PingCommand, VincularCommand, PerfilCommand, ConfigurarCanalCommand],
     },
     CommandRegistryService,
     CommandDeployerService,
