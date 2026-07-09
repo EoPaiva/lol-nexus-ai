@@ -50,6 +50,26 @@ nenhuma ação manual:
 
 Nenhum desses componentes acessa a Riot API fora do Riot Gateway (Fase 1C).
 
+## Relatório pós-partida
+
+Assim que `MatchImportService` termina de persistir uma partida nova, o usuário recebe
+automaticamente uma DM no Discord com o relatório daquela partida:
+
+1. `StatisticsEngine` calcula estatísticas puras da partida (KDA, CS/min, gold/min,
+   participação em abates) a partir dos dados já persistidos em `MatchParticipant`.
+2. `HistoricalComparisonService` compara essas estatísticas com a média das últimas 10
+   partidas do próprio jogador (nunca contra um valor fixo/hardcoded) e classifica cada
+   métrica como tendência de alta, queda ou estável. Na primeira partida registrada da
+   conta, a comparação é `null` (sem histórico ainda).
+3. `EmbedFactory.postGameReport` monta um embed do Discord com o resultado (vitória ou
+   derrota), as estatísticas da partida e as setas de comparação com o histórico.
+4. `NotificationService` envia esse embed por DM ao usuário dono da conta vinculada.
+   Falhas no envio (ex.: DMs fechadas) só geram um log de aviso — nunca derrubam o job de
+   importação da fila.
+
+Para inspecionar o relatório de uma partida específica sem depender da DM:
+`pnpm verify:report <matchId> <riotAccountId>`.
+
 ## Documentação
 
 - `docs/LoL-Nexus-AI-Documento-01-Product-Vision.md` — visão de produto
