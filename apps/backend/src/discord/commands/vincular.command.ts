@@ -37,7 +37,7 @@ export class VincularCommand implements SlashCommand {
     await interaction.deferReply();
 
     try {
-      const account = await this.accountLinking.linkAccount(interaction.user.id, gameName, tagLine, region);
+      const account = await this.accountLinking.linkAccount(interaction.user.id, gameName, tagLine, region, interaction.guildId);
       const embed = this.embeds.success(
         'Conta vinculada!',
         `${account.gameName}#${account.tagLine} (${account.region})`,

@@ -10,7 +10,7 @@ describe('VincularCommand', () => {
   let editReplyMock: jest.Mock;
   let getStringMock: jest.Mock;
 
-  const makeInteraction = (options: Record<string, string>): ChatInputCommandInteraction => {
+  const makeInteraction = (options: Record<string, string>, guildId: string | null = null): ChatInputCommandInteraction => {
     deferReplyMock = jest.fn().mockResolvedValue(undefined);
     editReplyMock = jest.fn().mockResolvedValue(undefined);
     getStringMock = jest.fn((name: string) => options[name]);
@@ -19,6 +19,7 @@ describe('VincularCommand', () => {
       options: { getString: getStringMock },
       deferReply: deferReplyMock,
       editReply: editReplyMock,
+      guildId,
     } as unknown as ChatInputCommandInteraction;
   };
 
@@ -26,12 +27,12 @@ describe('VincularCommand', () => {
     const linkAccountMock = jest.fn().mockResolvedValue({ gameName: 'uPaiva', tagLine: 'Paiva', region: 'BR1' });
     const linking = { linkAccount: linkAccountMock };
     const command = new VincularCommand(linking as never, new EmbedFactory());
-    const interaction = makeInteraction({ nome: 'uPaiva', tag: 'Paiva', regiao: 'BR1' });
+    const interaction = makeInteraction({ nome: 'uPaiva', tag: 'Paiva', regiao: 'BR1' }, 'g1');
 
     await command.execute(interaction);
 
     expect(deferReplyMock).toHaveBeenCalled();
-    expect(linkAccountMock).toHaveBeenCalledWith('d1', 'uPaiva', 'Paiva', 'BR1');
+    expect(linkAccountMock).toHaveBeenCalledWith('d1', 'uPaiva', 'Paiva', 'BR1', 'g1');
     expect(editReplyMock).toHaveBeenCalledWith(expect.objectContaining({ embeds: expect.any(Array) }));
   });
 

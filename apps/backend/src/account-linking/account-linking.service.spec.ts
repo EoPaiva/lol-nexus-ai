@@ -3,13 +3,13 @@ import { AccountLinkingService } from './account-linking.service';
 import { RiotAccountAlreadyLinkedError } from './riot-account-already-linked.error';
 
 describe('AccountLinkingService.linkAccount', () => {
-  let users: { findByDiscordId: jest.Mock; create: jest.Mock };
+  let users: { findByDiscordId: jest.Mock; create: jest.Mock; updateGuildId: jest.Mock };
   let riotAccounts: { findActiveByPuuid: jest.Mock; findActiveByUserId: jest.Mock; create: jest.Mock; softDelete: jest.Mock };
   let riotGateway: { getAccountByRiotId: jest.Mock };
   let service: AccountLinkingService;
 
   beforeEach(() => {
-    users = { findByDiscordId: jest.fn(), create: jest.fn() };
+    users = { findByDiscordId: jest.fn(), create: jest.fn(), updateGuildId: jest.fn() };
     riotAccounts = { findActiveByPuuid: jest.fn(), findActiveByUserId: jest.fn(), create: jest.fn(), softDelete: jest.fn() };
     riotGateway = { getAccountByRiotId: jest.fn() };
     service = new AccountLinkingService(users as never, riotAccounts as never, riotGateway as never);
@@ -79,6 +79,44 @@ describe('AccountLinkingService.linkAccount', () => {
     expect(riotAccounts.softDelete).not.toHaveBeenCalled();
     expect(riotAccounts.create).not.toHaveBeenCalled();
     expect(result).toBe(existing);
+  });
+
+  it('persiste guildId ao criar novo usuario', async () => {
+    users.findByDiscordId.mockResolvedValue(null);
+    users.create.mockResolvedValue({ id: 'u1', discordId: 'd1', guildId: 'g1' });
+    riotGateway.getAccountByRiotId.mockResolvedValue({ puuid: 'p1', gameName: 'uPaiva', tagLine: 'Paiva' });
+    riotAccounts.findActiveByPuuid.mockResolvedValue(null);
+    riotAccounts.findActiveByUserId.mockResolvedValue(null);
+    riotAccounts.create.mockResolvedValue({ id: 'ra1', userId: 'u1', puuid: 'p1' });
+
+    await service.linkAccount('d1', 'uPaiva', 'Paiva', 'BR1', 'g1');
+
+    expect(users.create).toHaveBeenCalledWith({ discordId: 'd1', guildId: 'g1' });
+  });
+
+  it('atualiza guildId quando usuario ja existe e guildId e diferente', async () => {
+    users.findByDiscordId.mockResolvedValue({ id: 'u1', discordId: 'd1', guildId: 'g1' });
+    users.updateGuildId.mockResolvedValue({ id: 'u1', discordId: 'd1', guildId: 'g2' });
+    riotGateway.getAccountByRiotId.mockResolvedValue({ puuid: 'p1', gameName: 'uPaiva', tagLine: 'Paiva' });
+    riotAccounts.findActiveByPuuid.mockResolvedValue(null);
+    riotAccounts.findActiveByUserId.mockResolvedValue(null);
+    riotAccounts.create.mockResolvedValue({ id: 'ra1', userId: 'u1', puuid: 'p1' });
+
+    await service.linkAccount('d1', 'uPaiva', 'Paiva', 'BR1', 'g2');
+
+    expect(users.updateGuildId).toHaveBeenCalledWith('u1', 'g2');
+  });
+
+  it('nao atualiza guildId quando guildId e null (nao sobrescreve valor existente)', async () => {
+    users.findByDiscordId.mockResolvedValue({ id: 'u1', discordId: 'd1', guildId: 'g1' });
+    riotGateway.getAccountByRiotId.mockResolvedValue({ puuid: 'p1', gameName: 'uPaiva', tagLine: 'Paiva' });
+    riotAccounts.findActiveByPuuid.mockResolvedValue(null);
+    riotAccounts.findActiveByUserId.mockResolvedValue(null);
+    riotAccounts.create.mockResolvedValue({ id: 'ra1', userId: 'u1', puuid: 'p1' });
+
+    await service.linkAccount('d1', 'uPaiva', 'Paiva', 'BR1', null);
+
+    expect(users.updateGuildId).not.toHaveBeenCalled();
   });
 });
 

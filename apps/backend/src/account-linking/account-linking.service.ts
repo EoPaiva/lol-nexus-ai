@@ -19,8 +19,16 @@ export class AccountLinkingService {
     gameName: string,
     tagLine: string,
     region: RiotPlatformRegion,
+    guildId: string | null = null,
   ): Promise<RiotAccount> {
-    const user = (await this.users.findByDiscordId(discordId)) ?? (await this.users.create({ discordId }));
+    const existingUser = await this.users.findByDiscordId(discordId);
+    const user = existingUser ?? (await this.users.create({ discordId, ...(guildId !== null && { guildId }) }));
+
+    // If user already existed and guildId differs, update it
+    if (existingUser !== null && guildId !== null && existingUser.guildId !== guildId) {
+      await this.users.updateGuildId(user.id, guildId);
+    }
+
     const account = await this.riotGateway.getAccountByRiotId(gameName, tagLine, region);
 
     const existingOwner = await this.riotAccounts.findActiveByPuuid(account.puuid);
