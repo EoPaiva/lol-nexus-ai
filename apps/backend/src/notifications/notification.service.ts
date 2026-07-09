@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Client, TextBasedChannel, User as DiscordUser } from 'discord.js';
+import { Client, EmbedBuilder } from 'discord.js';
 import { MatchParticipantRepository } from '../match-participants/match-participant.repository';
 import { RiotAccountRepository } from '../riot-accounts/riot-account.repository';
 import { UserRepository } from '../users/user.repository';
@@ -10,6 +10,10 @@ import { LoggerService } from '../logger/logger.service';
 import { AiCoachService } from '../ai-coach/ai-coach.service';
 import { GuildConfigRepository } from '../guild-config/guild-config.repository';
 import type { User } from '@prisma/client';
+
+interface NotificationTarget {
+  send(options: { embeds: EmbedBuilder[] }): Promise<unknown>;
+}
 
 @Injectable()
 export class NotificationService {
@@ -32,16 +36,14 @@ export class NotificationService {
     await Promise.allSettled(linked.map((p) => this.notifyOne(matchId, p.riotAccountId as string)));
   }
 
-  private async resolveTarget(
-    user: User,
-  ): Promise<TextBasedChannel | DiscordUser> {
+  private async resolveTarget(user: User): Promise<NotificationTarget> {
     if (user.guildId) {
       const guildConfig = await this.guildConfigs.findByGuildId(user.guildId);
       if (guildConfig?.notificationChannelId) {
         const channel = await this.client.channels.fetch(
           guildConfig.notificationChannelId,
         );
-        if (channel?.isTextBased()) {
+        if (channel?.isSendable()) {
           return channel;
         }
       }
@@ -74,15 +76,12 @@ export class NotificationService {
       const report = await this.postGameReport.buildReport(matchId, riotAccountId);
       const embed = this.embeds.postGameReport(report);
 
-      // Both DiscordUser and text-based channels have .send() method
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      await (target as any).send({ embeds: [embed] });
+      await target.send({ embeds: [embed] });
 
       try {
         const analysis = await this.aiCoach.analyzeMatch(matchId, riotAccountId);
         const coachEmbed = this.embeds.coachAnalysis(analysis);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        await (target as any).send({ embeds: [coachEmbed] });
+        await target.send({ embeds: [coachEmbed] });
       } catch (error) {
         this.logger.warn('Falha ao gerar/enviar análise de IA', 'NotificationService', {
           riotAccountId,

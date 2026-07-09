@@ -375,10 +375,8 @@ describe('NotificationService', () => {
 
       // Assert
       expect(mockUser.send).toHaveBeenCalledTimes(2);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      expect((mockUser.send as any).mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      expect((mockUser.send as any).mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
+      expect(mockUser.send.mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
+      expect(mockUser.send.mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
       expect((mockAiCoach.analyzeMatch as jest.Mock)).toHaveBeenCalledWith(matchId, riotAccountId1);
       expect((mockEmbeds.coachAnalysis as jest.Mock)).toHaveBeenCalledWith(coachAnalysis);
     });
@@ -496,10 +494,8 @@ describe('NotificationService', () => {
 
       // Assert - both send attempts were made
       expect(mockUser.send).toHaveBeenCalledTimes(2);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      expect((mockUser.send as any).mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      expect((mockUser.send as any).mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
+      expect(mockUser.send.mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
+      expect(mockUser.send.mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
 
       // Logger should warn about coach embed failure
       expect((mockLogger.warn as jest.Mock)).toHaveBeenCalledWith(
@@ -674,7 +670,7 @@ describe('NotificationService', () => {
         });
 
         const mockChannel = {
-          isTextBased: jest.fn().mockReturnValue(true),
+          isSendable: jest.fn().mockReturnValue(true),
           send: jest.fn().mockResolvedValue({}),
         };
         (mockClient.channels.fetch as jest.Mock).mockResolvedValue(mockChannel);
@@ -718,10 +714,8 @@ describe('NotificationService', () => {
         expect((mockClient.users.fetch as jest.Mock)).not.toHaveBeenCalled();
         expect((mockClient.channels.fetch as jest.Mock)).toHaveBeenCalledWith(channelId);
         expect(mockChannel.send).toHaveBeenCalledTimes(2);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        expect((mockChannel.send as any).mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        expect((mockChannel.send as any).mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
+        expect(mockChannel.send.mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
+        expect(mockChannel.send.mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
       });
 
       it('should fall back to DM when channel exists but is not text-based', async () => {
@@ -747,7 +741,7 @@ describe('NotificationService', () => {
 
         // Channel exists but is not text-based (e.g., voice channel)
         const mockVoiceChannel = {
-          isTextBased: jest.fn().mockReturnValue(false),
+          isSendable: jest.fn().mockReturnValue(false),
         };
         (mockClient.channels.fetch as jest.Mock).mockResolvedValue(mockVoiceChannel);
 
