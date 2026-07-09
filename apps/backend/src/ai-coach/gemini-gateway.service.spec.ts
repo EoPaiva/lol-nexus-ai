@@ -51,6 +51,7 @@ describe('GeminiGatewayService', () => {
         config: {
           systemInstruction: prompt.system,
           maxOutputTokens: 1024,
+          thinkingConfig: { thinkingBudget: 0 },
         },
       });
     });

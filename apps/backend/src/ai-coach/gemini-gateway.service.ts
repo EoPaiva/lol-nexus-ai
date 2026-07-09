@@ -18,6 +18,11 @@ export class GeminiGatewayService {
       config: {
         systemInstruction: prompt.system,
         maxOutputTokens: AI_COACH_MAX_TOKENS,
+        // Desabilita "thinking" (reasoning interno): a tarefa é gerar JSON
+        // estruturado determinístico, não raciocínio aberto, e tokens de
+        // thinking consomem o mesmo orçamento de maxOutputTokens, truncando
+        // a resposta antes do JSON terminar.
+        thinkingConfig: { thinkingBudget: 0 },
       },
     });
 
