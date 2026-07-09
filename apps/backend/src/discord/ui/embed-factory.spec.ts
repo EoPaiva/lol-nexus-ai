@@ -1,6 +1,7 @@
 import { EmbedFactory, EmbedTone } from './embed-factory';
 import type { PostGameReportDto } from '../../post-game-report/post-game-report.dto';
 import type { ComparisonResult } from '../../statistics/historical-comparison.service';
+import type { CoachAnalysisDto } from '../../ai-coach/coach-analysis.dto';
 
 describe('EmbedFactory', () => {
   const factory = new EmbedFactory();
@@ -222,6 +223,103 @@ describe('EmbedFactory', () => {
       expect(value).toContain('CS/min: 8.30 → (média: 8.50)');
       expect(value).toContain('Gold/min: 500 ↑ (média: 420)');
       expect(value).toContain('Vision: 15.00 ↓ (média: 22.00)');
+    });
+  });
+
+  describe('coachAnalysis', () => {
+    it('cria embed com tom Info, título e descrição corretos', () => {
+      const dto: CoachAnalysisDto = {
+        matchId: 'match-1',
+        summary: 'Partida bem jogada no geral',
+        mistakes: ['Muito agressivo no mid'],
+        strengths: ['Bom farm'],
+        nextSteps: ['Focar em vision'],
+        promptVersion: 'v1',
+      };
+
+      const embed = factory.coachAnalysis(dto);
+      const json = embed.toJSON();
+
+      expect(json.color).toBe(EmbedTone.Info);
+      expect(json.title).toBe('🧠 Análise do Coach IA');
+      expect(json.description).toBe('Partida bem jogada no geral');
+    });
+
+    it('formata erros, acertos e próximos passos como listas com bullet points', () => {
+      const dto: CoachAnalysisDto = {
+        matchId: 'match-1',
+        summary: 'Análise completa',
+        mistakes: ['Erro 1', 'Erro 2', 'Erro 3'],
+        strengths: ['Acerto 1', 'Acerto 2'],
+        nextSteps: ['Passo 1', 'Passo 2', 'Passo 3', 'Passo 4'],
+        promptVersion: 'v1',
+      };
+
+      const embed = factory.coachAnalysis(dto);
+      const json = embed.toJSON();
+      const fields = json.fields || [];
+
+      const mistakesField = fields.find((f) => f.name === '❌ Erros');
+      expect(mistakesField).toBeDefined();
+      expect(mistakesField?.value).toBe('• Erro 1\n• Erro 2\n• Erro 3');
+
+      const strengthsField = fields.find((f) => f.name === '✅ Acertos');
+      expect(strengthsField).toBeDefined();
+      expect(strengthsField?.value).toBe('• Acerto 1\n• Acerto 2');
+
+      const nextStepsField = fields.find((f) => f.name === '➡ Próximos passos');
+      expect(nextStepsField).toBeDefined();
+      expect(nextStepsField?.value).toBe(
+        '• Passo 1\n• Passo 2\n• Passo 3\n• Passo 4'
+      );
+    });
+
+    it('usa "Nenhum destaque desta vez." quando arrays estão vazios', () => {
+      const dto: CoachAnalysisDto = {
+        matchId: 'match-1',
+        summary: 'Análise sem destaques',
+        mistakes: [],
+        strengths: [],
+        nextSteps: [],
+        promptVersion: 'v1',
+      };
+
+      const embed = factory.coachAnalysis(dto);
+      const json = embed.toJSON();
+      const fields = json.fields || [];
+
+      const mistakesField = fields.find((f) => f.name === '❌ Erros');
+      expect(mistakesField?.value).toBe('Nenhum destaque desta vez.');
+
+      const strengthsField = fields.find((f) => f.name === '✅ Acertos');
+      expect(strengthsField?.value).toBe('Nenhum destaque desta vez.');
+
+      const nextStepsField = fields.find((f) => f.name === '➡ Próximos passos');
+      expect(nextStepsField?.value).toBe('Nenhum destaque desta vez.');
+    });
+
+    it('formata corretamente com alguns arrays vazios e outros preenchidos', () => {
+      const dto: CoachAnalysisDto = {
+        matchId: 'match-1',
+        summary: 'Análise parcial',
+        mistakes: [],
+        strengths: ['Muito bom', 'Excelente'],
+        nextSteps: [],
+        promptVersion: 'v1',
+      };
+
+      const embed = factory.coachAnalysis(dto);
+      const json = embed.toJSON();
+      const fields = json.fields || [];
+
+      const mistakesField = fields.find((f) => f.name === '❌ Erros');
+      expect(mistakesField?.value).toBe('Nenhum destaque desta vez.');
+
+      const strengthsField = fields.find((f) => f.name === '✅ Acertos');
+      expect(strengthsField?.value).toBe('• Muito bom\n• Excelente');
+
+      const nextStepsField = fields.find((f) => f.name === '➡ Próximos passos');
+      expect(nextStepsField?.value).toBe('Nenhum destaque desta vez.');
     });
   });
 });

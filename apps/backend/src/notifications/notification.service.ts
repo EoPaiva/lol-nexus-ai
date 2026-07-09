@@ -7,6 +7,7 @@ import { PostGameReportService } from '../post-game-report/post-game-report.serv
 import { EmbedFactory } from '../discord/ui/embed-factory';
 import { DISCORD_CLIENT } from '../discord/discord.constants';
 import { LoggerService } from '../logger/logger.service';
+import { AiCoachService } from '../ai-coach/ai-coach.service';
 
 @Injectable()
 export class NotificationService {
@@ -18,6 +19,7 @@ export class NotificationService {
     private readonly embeds: EmbedFactory,
     @Inject(DISCORD_CLIENT) private readonly client: Client,
     private readonly logger: LoggerService,
+    private readonly aiCoach: AiCoachService,
   ) {}
 
   async notifyNewMatch(matchId: string): Promise<void> {
@@ -52,6 +54,18 @@ export class NotificationService {
 
       const discordUser = await this.client.users.fetch(user.discordId);
       await discordUser.send({ embeds: [embed] });
+
+      try {
+        const analysis = await this.aiCoach.analyzeMatch(matchId, riotAccountId);
+        const coachEmbed = this.embeds.coachAnalysis(analysis);
+        await discordUser.send({ embeds: [coachEmbed] });
+      } catch (error) {
+        this.logger.warn('Falha ao gerar/enviar análise de IA', 'NotificationService', {
+          riotAccountId,
+          matchId,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     } catch (error) {
       this.logger.warn('Falha ao notificar participante', 'NotificationService', {
         riotAccountId,

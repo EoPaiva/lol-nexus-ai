@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { EmbedBuilder } from 'discord.js';
 import type { PostGameReportDto } from '../../post-game-report/post-game-report.dto';
 import type { ComparisonResult } from '../../statistics/historical-comparison.service';
+import type { CoachAnalysisDto } from '../../ai-coach/coach-analysis.dto';
 
 export enum EmbedTone {
   Brand = 0x0ac8b9,
@@ -74,6 +75,36 @@ export class EmbedFactory {
         value: this.formatComparison(dto, dto.comparison),
       });
     }
+
+    return embed;
+  }
+
+  coachAnalysis(dto: CoachAnalysisDto): EmbedBuilder {
+    const embed = this.base(EmbedTone.Info)
+      .setTitle('🧠 Análise do Coach IA')
+      .setDescription(dto.summary);
+
+    const formatList = (items: string[]): string => {
+      if (items.length === 0) {
+        return 'Nenhum destaque desta vez.';
+      }
+      return items.map((item) => `• ${item}`).join('\n');
+    };
+
+    embed.addFields(
+      {
+        name: '❌ Erros',
+        value: formatList(dto.mistakes),
+      },
+      {
+        name: '✅ Acertos',
+        value: formatList(dto.strengths),
+      },
+      {
+        name: '➡ Próximos passos',
+        value: formatList(dto.nextSteps),
+      },
+    );
 
     return embed;
   }

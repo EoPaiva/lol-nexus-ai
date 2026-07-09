@@ -7,8 +7,10 @@ import { UserRepository } from '../users/user.repository';
 import { PostGameReportService } from '../post-game-report/post-game-report.service';
 import { EmbedFactory } from '../discord/ui/embed-factory';
 import { LoggerService } from '../logger/logger.service';
+import { AiCoachService } from '../ai-coach/ai-coach.service';
 import type { MatchParticipant } from '@prisma/client';
 import type { PostGameReportDto } from '../post-game-report/post-game-report.dto';
+import type { CoachAnalysisDto } from '../ai-coach/coach-analysis.dto';
 
 describe('NotificationService', () => {
   let service: NotificationService;
@@ -19,6 +21,7 @@ describe('NotificationService', () => {
   let mockEmbeds: EmbedFactory;
   let mockClient: Client;
   let mockLogger: LoggerService;
+  let mockAiCoach: AiCoachService;
 
   const matchId = 'match-123';
   const riotAccountId1 = 'riot-acc-1';
@@ -70,6 +73,7 @@ describe('NotificationService', () => {
 
     mockEmbeds = {
       postGameReport: jest.fn(),
+      coachAnalysis: jest.fn(),
     } as unknown as EmbedFactory;
 
     mockClient = {
@@ -82,6 +86,10 @@ describe('NotificationService', () => {
       warn: jest.fn(),
     } as unknown as LoggerService;
 
+    mockAiCoach = {
+      analyzeMatch: jest.fn(),
+    } as unknown as AiCoachService;
+
     service = new NotificationService(
       mockMatchParticipants,
       mockRiotAccounts,
@@ -90,6 +98,7 @@ describe('NotificationService', () => {
       mockEmbeds,
       mockClient,
       mockLogger,
+      mockAiCoach,
     );
   });
 
@@ -303,6 +312,194 @@ describe('NotificationService', () => {
       expect((mockUsers.findById as jest.Mock)).not.toHaveBeenCalled();
       expect((mockPostGameReport.buildReport as jest.Mock)).not.toHaveBeenCalled();
       expect((mockLogger.warn as jest.Mock)).toHaveBeenCalled();
+    });
+
+    it('should send both stats and coach embeds when all succeed', async () => {
+      // Arrange
+      const participant = createParticipant({ riotAccountId: riotAccountId1 });
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+      const riotAccount = { id: riotAccountId1, userId: userId1 };
+      (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+      const user = { id: userId1, discordId: discordId1 };
+      (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+      const report: PostGameReportDto = {
+        matchId,
+        win: true,
+        championName: 'Ahri',
+        kills: 5,
+        deaths: 1,
+        assists: 10,
+        kda: 15,
+        csPerMin: 5,
+        goldPerMin: 1200,
+        visionScore: 25,
+        killParticipation: 0.8,
+        comparison: null,
+      };
+      (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+      const statsEmbed = { title: 'Victory' };
+      (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+      const coachAnalysis: CoachAnalysisDto = {
+        matchId,
+        summary: 'Boa partida',
+        mistakes: ['Ser agressivo'],
+        strengths: ['Bom farm'],
+        nextSteps: ['Focar em vision'],
+        promptVersion: 'v1',
+      };
+      (mockAiCoach.analyzeMatch as jest.Mock).mockResolvedValue(coachAnalysis);
+
+      const coachEmbed = { title: 'Coach Analysis' };
+      (mockEmbeds.coachAnalysis as jest.Mock).mockReturnValue(coachEmbed);
+
+      const mockUser = { send: jest.fn().mockResolvedValue({}) };
+      (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert
+      expect(mockUser.send).toHaveBeenCalledTimes(2);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((mockUser.send as any).mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((mockUser.send as any).mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
+      expect((mockAiCoach.analyzeMatch as jest.Mock)).toHaveBeenCalledWith(matchId, riotAccountId1);
+      expect((mockEmbeds.coachAnalysis as jest.Mock)).toHaveBeenCalledWith(coachAnalysis);
+    });
+
+    it('should send stats embed even if aiCoach.analyzeMatch fails and log warning', async () => {
+      // Arrange
+      const participant = createParticipant({ riotAccountId: riotAccountId1 });
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+      const riotAccount = { id: riotAccountId1, userId: userId1 };
+      (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+      const user = { id: userId1, discordId: discordId1 };
+      (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+      const report: PostGameReportDto = {
+        matchId,
+        win: true,
+        championName: 'Ahri',
+        kills: 5,
+        deaths: 1,
+        assists: 10,
+        kda: 15,
+        csPerMin: 5,
+        goldPerMin: 1200,
+        visionScore: 25,
+        killParticipation: 0.8,
+        comparison: null,
+      };
+      (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+      const statsEmbed = { title: 'Victory' };
+      (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+      const coachError = new Error('LLM API failure');
+      (mockAiCoach.analyzeMatch as jest.Mock).mockRejectedValue(coachError);
+
+      const mockUser = { send: jest.fn().mockResolvedValue({}) };
+      (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert - stats embed was sent, coach was not attempted
+      expect(mockUser.send).toHaveBeenCalledTimes(1);
+      expect(mockUser.send).toHaveBeenCalledWith({ embeds: [statsEmbed] });
+
+      // Verify that aiCoach.analyzeMatch was attempted but failed
+      expect((mockAiCoach.analyzeMatch as jest.Mock)).toHaveBeenCalledWith(matchId, riotAccountId1);
+
+      // Verify logger.warn was called for the IA failure
+      expect((mockLogger.warn as jest.Mock)).toHaveBeenCalledWith(
+        'Falha ao gerar/enviar análise de IA',
+        'NotificationService',
+        expect.objectContaining({
+          riotAccountId: riotAccountId1,
+          matchId,
+        })
+      );
+    });
+
+    it('should send stats embed even if coach embed send fails', async () => {
+      // Arrange
+      const participant = createParticipant({ riotAccountId: riotAccountId1 });
+      (mockMatchParticipants.findByMatchId as jest.Mock).mockResolvedValue([participant]);
+
+      const riotAccount = { id: riotAccountId1, userId: userId1 };
+      (mockRiotAccounts.findActiveById as jest.Mock).mockResolvedValue(riotAccount);
+
+      const user = { id: userId1, discordId: discordId1 };
+      (mockUsers.findById as jest.Mock).mockResolvedValue(user);
+
+      const report: PostGameReportDto = {
+        matchId,
+        win: true,
+        championName: 'Ahri',
+        kills: 5,
+        deaths: 1,
+        assists: 10,
+        kda: 15,
+        csPerMin: 5,
+        goldPerMin: 1200,
+        visionScore: 25,
+        killParticipation: 0.8,
+        comparison: null,
+      };
+      (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
+
+      const statsEmbed = { title: 'Victory' };
+      (mockEmbeds.postGameReport as jest.Mock).mockReturnValue(statsEmbed);
+
+      const coachAnalysis: CoachAnalysisDto = {
+        matchId,
+        summary: 'Boa partida',
+        mistakes: ['Ser agressivo'],
+        strengths: ['Bom farm'],
+        nextSteps: ['Focar em vision'],
+        promptVersion: 'v1',
+      };
+      (mockAiCoach.analyzeMatch as jest.Mock).mockResolvedValue(coachAnalysis);
+
+      const coachEmbed = { title: 'Coach Analysis' };
+      (mockEmbeds.coachAnalysis as jest.Mock).mockReturnValue(coachEmbed);
+
+      const mockUser = {
+        send: jest
+          .fn()
+          .mockResolvedValueOnce({}) // First send (stats) succeeds
+          .mockRejectedValueOnce(new Error('DM channel closed')), // Second send (coach) fails
+      };
+      (mockClient.users.fetch as jest.Mock).mockResolvedValue(mockUser);
+
+      // Act
+      await service.notifyNewMatch(matchId);
+
+      // Assert - both send attempts were made
+      expect(mockUser.send).toHaveBeenCalledTimes(2);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((mockUser.send as any).mock.calls[0][0]).toEqual({ embeds: [statsEmbed] });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((mockUser.send as any).mock.calls[1][0]).toEqual({ embeds: [coachEmbed] });
+
+      // Logger should warn about coach embed failure
+      expect((mockLogger.warn as jest.Mock)).toHaveBeenCalledWith(
+        'Falha ao gerar/enviar análise de IA',
+        'NotificationService',
+        expect.objectContaining({
+          riotAccountId: riotAccountId1,
+          matchId,
+        })
+      );
     });
   });
 });

@@ -4,10 +4,18 @@ import { RiotAccountsModule } from '../riot-accounts/riot-accounts.module';
 import { UsersModule } from '../users/users.module';
 import { PostGameReportModule } from '../post-game-report/post-game-report.module';
 import { DiscordModule } from '../discord/discord.module';
+import { AiCoachModule } from '../ai-coach/ai-coach.module';
 import { NotificationService } from './notification.service';
 
 @Module({
-  imports: [MatchParticipantsModule, RiotAccountsModule, UsersModule, PostGameReportModule, DiscordModule],
+  imports: [
+    MatchParticipantsModule,
+    RiotAccountsModule,
+    UsersModule,
+    PostGameReportModule,
+    DiscordModule,
+    AiCoachModule,
+  ],
   providers: [NotificationService],
   exports: [NotificationService],
 })
