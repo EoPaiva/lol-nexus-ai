@@ -59,6 +59,7 @@ describe('AppConfigService', () => {
     const config = moduleRef.get(AppConfigService);
     expect(config.riotApiKey).toBeUndefined();
     expect(config.discordToken).toBeUndefined();
+    expect(config.anthropicApiKey).toBeUndefined();
     await moduleRef.close();
   });
 });

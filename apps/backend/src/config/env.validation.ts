@@ -8,6 +8,7 @@ export interface EnvVars {
   RIOT_API_KEY?: string;
   DISCORD_TOKEN?: string;
   DISCORD_GUILD_ID?: string;
+  ANTHROPIC_API_KEY?: string;
 }
 
 export const envValidationSchema = Joi.object<EnvVars, true>({
@@ -23,4 +24,5 @@ export const envValidationSchema = Joi.object<EnvVars, true>({
   RIOT_API_KEY: Joi.string().allow('').optional(),
   DISCORD_TOKEN: Joi.string().allow('').optional(),
   DISCORD_GUILD_ID: Joi.string().allow('').optional(),
+  ANTHROPIC_API_KEY: Joi.string().allow('').optional(),
 });
