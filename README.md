@@ -70,6 +70,32 @@ automaticamente uma DM no Discord com o relatório daquela partida:
 Para inspecionar o relatório de uma partida específica sem depender da DM:
 `pnpm verify:report <matchId> <riotAccountId>`.
 
+## AI Coach
+
+Logo após o relatório estatístico, o usuário recebe uma segunda DM com uma análise
+explicativa gerada por LLM (Claude Haiku 4.5):
+
+1. `ContextBuilder` monta um contexto compacto a partir do `PostGameReportDto` já
+   calculado (nunca envia dados brutos da partida para a LLM) mais os resumos curtos das
+   últimas análises do jogador — uma memória curta que dá continuidade sem precisar de um
+   motor de memória completo (isso fica para a Fase 5A).
+2. `PromptBuilder` monta um prompt versionado (`COACH_PROMPT_VERSION`) exigindo resposta
+   em JSON estrito.
+3. `ClaudeGatewayService` chama a Claude API; o `coach-response.parser` interpreta a
+   resposta de forma defensiva — se a LLM devolver algo malformado, cai num fallback sem
+   nunca lançar exceção.
+4. `AiCoachService` faz cache por `(riotAccountId, matchId)`: se a partida já foi
+   analisada, reaproveita o resultado e nunca rechama a LLM (controle de custo).
+5. `EmbedFactory.coachAnalysis` monta o embed (resumo, erros, acertos, próximos passos) e
+   `NotificationService` envia por DM, isolado num try/catch próprio — uma falha na IA
+   (chave ausente, rate limit, timeout) nunca impede a DM estatística de chegar.
+
+Limitações atuais (adiadas para a Fase 5A): sem memória longa, sem chat conversacional,
+sem personalidades, sem planos diário/semanal.
+
+Para inspecionar a análise de uma partida específica sem depender da DM:
+`pnpm verify:coach <matchId> <riotAccountId>`.
+
 ## Documentação
 
 - `docs/LoL-Nexus-AI-Documento-01-Product-Vision.md` — visão de produto

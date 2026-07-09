@@ -9,6 +9,7 @@
     "test": "jest",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "postinstall": "prisma generate",
+    "verify:coach": "ts-node scripts/verify-ai-coach.ts",
     "verify:riot": "ts-node scripts/verify-riot-gateway.ts",
     "verify:sync": "ts-node scripts/verify-riot-sync.ts",
     "verify:report": "ts-node scripts/verify-post-game-report.ts"
