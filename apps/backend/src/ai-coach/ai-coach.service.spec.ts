@@ -1,7 +1,7 @@
 import { CoachAdviceRepository } from '../coach-advice/coach-advice.repository';
 import { PostGameReportService } from '../post-game-report/post-game-report.service';
 import { MatchRepository } from '../matches/match.repository';
-import { ClaudeGatewayService } from './claude-gateway.service';
+import { GeminiGatewayService } from './gemini-gateway.service';
 import { AiCoachService } from './ai-coach.service';
 import { CoachAnalysisDto } from './coach-analysis.dto';
 import { MAX_SUMMARY_LENGTH, RECENT_SUMMARIES_LIMIT } from './ai-coach.constants';
@@ -28,10 +28,10 @@ describe('AiCoachService', () => {
       findById: findById ?? jest.fn(),
     }) as unknown as MatchRepository;
 
-  const makeClaudeGatewayService = (generateAnalysis?: jest.Mock): ClaudeGatewayService =>
+  const makeGeminiGatewayService = (generateAnalysis?: jest.Mock): GeminiGatewayService =>
     ({
       generateAnalysis: generateAnalysis ?? jest.fn(),
-    }) as unknown as ClaudeGatewayService;
+    }) as unknown as GeminiGatewayService;
 
   const mockMatch = {
     id: 'BR1_123',
@@ -96,9 +96,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       const result = await service.analyzeMatch('BR1_123', 'acc_target');
 
@@ -131,9 +131,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       const result = await service.analyzeMatch('BR1_123', 'acc_target');
 
@@ -170,9 +170,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       await expect(service.analyzeMatch('BR1_999', 'acc_target')).rejects.toThrow(
         'Match not found: BR1_999',
@@ -206,9 +206,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       const result = await service.analyzeMatch('BR1_123', 'acc_target');
 
@@ -251,9 +251,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       await service.analyzeMatch('BR1_123', 'acc_target');
 
@@ -283,9 +283,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       await service.analyzeMatch('BR1_123', 'acc_target');
 
@@ -313,9 +313,9 @@ describe('AiCoachService', () => {
       );
       const reportService = makePostGameReportService(buildReport);
       const matchRepo = makeMatchRepository(findById);
-      const claudeGateway = makeClaudeGatewayService(generateAnalysis);
+      const geminiGateway = makeGeminiGatewayService(generateAnalysis);
 
-      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, claudeGateway);
+      const service = new AiCoachService(coachAdviceRepo, reportService, matchRepo, geminiGateway);
 
       await service.analyzeMatch('BR1_123', 'acc_target');
 

@@ -37,8 +37,8 @@ export class AppConfigService {
     return value === '' ? undefined : value;
   }
 
-  get anthropicApiKey(): string | undefined {
-    const value = this.config.get('ANTHROPIC_API_KEY', { infer: true });
+  get geminiApiKey(): string | undefined {
+    const value = this.config.get('GEMINI_API_KEY', { infer: true });
     return value === '' ? undefined : value;
   }
 

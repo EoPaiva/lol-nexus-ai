@@ -73,7 +73,7 @@ Para inspecionar o relatório de uma partida específica sem depender da DM:
 ## AI Coach
 
 Logo após o relatório estatístico, o usuário recebe uma segunda DM com uma análise
-explicativa gerada por LLM (Claude Haiku 4.5):
+explicativa gerada por LLM (Gemini 2.5 Flash, free tier — sem custo de API):
 
 1. `ContextBuilder` monta um contexto compacto a partir do `PostGameReportDto` já
    calculado (nunca envia dados brutos da partida para a LLM) mais os resumos curtos das
@@ -81,7 +81,7 @@ explicativa gerada por LLM (Claude Haiku 4.5):
    motor de memória completo (isso fica para a Fase 5A).
 2. `PromptBuilder` monta um prompt versionado (`COACH_PROMPT_VERSION`) exigindo resposta
    em JSON estrito.
-3. `ClaudeGatewayService` chama a Claude API; o `coach-response.parser` interpreta a
+3. `GeminiGatewayService` chama a Gemini API; o `coach-response.parser` interpreta a
    resposta de forma defensiva — se a LLM devolver algo malformado, cai num fallback sem
    nunca lançar exceção.
 4. `AiCoachService` faz cache por `(riotAccountId, matchId)`: se a partida já foi

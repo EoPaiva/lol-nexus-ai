@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { CoachAdviceRepository } from '../coach-advice/coach-advice.repository';
 import { PostGameReportService } from '../post-game-report/post-game-report.service';
 import { MatchRepository } from '../matches/match.repository';
-import { ClaudeGatewayService } from './claude-gateway.service';
+import { GeminiGatewayService } from './gemini-gateway.service';
 import { buildCoachContext } from './context-builder';
 import { buildCoachPrompt } from './prompt-builder';
 import { parseCoachAnalysis } from './coach-response.parser';
@@ -16,7 +16,7 @@ export class AiCoachService {
     private readonly coachAdvice: CoachAdviceRepository,
     private readonly postGameReport: PostGameReportService,
     private readonly matchRepository: MatchRepository,
-    private readonly claudeGateway: ClaudeGatewayService,
+    private readonly geminiGateway: GeminiGatewayService,
   ) {}
 
   async analyzeMatch(matchId: string, riotAccountId: string): Promise<CoachAnalysisDto> {
@@ -39,7 +39,7 @@ export class AiCoachService {
 
     const context = buildCoachContext(report, match.gameVersion, recentSummaries);
     const prompt = buildCoachPrompt(context);
-    const rawText = await this.claudeGateway.generateAnalysis(prompt);
+    const rawText = await this.geminiGateway.generateAnalysis(prompt);
     const analysis = parseCoachAnalysis(matchId, rawText);
 
     await this.coachAdvice.create({

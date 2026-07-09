@@ -43,10 +43,10 @@ describe('AppConfigService', () => {
     await moduleRef.close();
   });
 
-  it('converte RIOT_API_KEY, DISCORD_TOKEN e ANTHROPIC_API_KEY vazios em undefined', async () => {
+  it('converte RIOT_API_KEY, DISCORD_TOKEN e GEMINI_API_KEY vazios em undefined', async () => {
     process.env.RIOT_API_KEY = '';
     process.env.DISCORD_TOKEN = '';
-    process.env.ANTHROPIC_API_KEY = '';
+    process.env.GEMINI_API_KEY = '';
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
@@ -60,7 +60,7 @@ describe('AppConfigService', () => {
     const config = moduleRef.get(AppConfigService);
     expect(config.riotApiKey).toBeUndefined();
     expect(config.discordToken).toBeUndefined();
-    expect(config.anthropicApiKey).toBeUndefined();
+    expect(config.geminiApiKey).toBeUndefined();
     await moduleRef.close();
   });
 });
