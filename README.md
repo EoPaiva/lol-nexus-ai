@@ -30,6 +30,7 @@ pnpm --filter @lol-nexus/backend lint
 - `/ping` — verifica a latência do bot
 - `/vincular <nome> <tag> <regiao>` — vincula sua conta Riot ao seu Discord
 - `/perfil` — mostra sua conta Riot vinculada
+- `/configurar-canal <canal>` — (admin) define o canal do servidor onde os relatórios pós-partida serão enviados
 
 ## Sincronização automática
 
@@ -95,6 +96,21 @@ sem personalidades, sem planos diário/semanal.
 
 Para inspecionar a análise de uma partida específica sem depender da DM:
 `pnpm verify:coach <matchId> <riotAccountId>`.
+
+## Canal de notificações
+
+Por padrão, os relatórios pós-partida (estatístico + análise de IA) chegam por DM direta
+ao usuário dono da conta. Um administrador do servidor (permissão "Gerenciar Servidor")
+pode redirecionar essas notificações para um canal de texto do servidor:
+
+1. `/configurar-canal <canal>` salva o canal escolhido para aquele servidor.
+2. A partir da próxima vez que o usuário rodar `/vincular` **nesse servidor**, sua conta
+   passa a "pertencer" a esse servidor para fins de notificação (o servidor mais recente
+   onde o `/vincular` foi usado).
+3. Com canal configurado, as duas mensagens (relatório + análise de IA) de qualquer membro
+   vinculado àquele servidor vão para o canal em vez de DM. Sem canal configurado
+   (ou se o canal salvo for deletado/inacessível), o comportamento continua sendo DM —
+   nunca os dois ao mesmo tempo.
 
 ## Documentação
 
