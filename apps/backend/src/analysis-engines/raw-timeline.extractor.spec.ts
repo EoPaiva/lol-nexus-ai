@@ -14,8 +14,8 @@ describe('raw-timeline.extractor', () => {
           frames: [
             {
               timestamp: 60000,
-              participantFrames: [
-                {
+              participantFrames: {
+                '1': {
                   participantId: 1,
                   totalGold: 1000,
                   currentGold: 500,
@@ -25,7 +25,7 @@ describe('raw-timeline.extractor', () => {
                   jungleMinionsKilled: 0,
                   position: { x: 100, y: 100 },
                 },
-              ] as Array<Record<string, unknown>>,
+              },
               events: [
                 {
                   type: 'CHAMPION_KILL',
@@ -135,7 +135,7 @@ describe('raw-timeline.extractor', () => {
           frames: [
             {
               timestamp: 60000,
-              participantFrames: [] as Array<Record<string, unknown>>,
+              participantFrames: {},
               events: [
                 {
                   type: 'CHAMPION_KILL',
@@ -188,7 +188,7 @@ describe('raw-timeline.extractor', () => {
           frames: [
             {
               timestamp: 60000,
-              participantFrames: [] as Array<Record<string, unknown>>,
+              participantFrames: {},
               events: [
                 { type: 'WARD_PLACED', timestamp: 30000, creatorId: 1, wardType: 'CONTROL_WARD' },
                 { type: 'GAME_END', timestamp: 40000 },
@@ -217,7 +217,7 @@ describe('raw-timeline.extractor', () => {
           frames: [
             {
               timestamp: 60000,
-              participantFrames: [] as Array<Record<string, unknown>>,
+              participantFrames: {},
               events: [] as Array<Record<string, unknown>>,
             },
           ] as Array<Record<string, unknown>>,
@@ -230,7 +230,7 @@ describe('raw-timeline.extractor', () => {
       expect(result[0].events).toHaveLength(0);
     });
 
-    it('should map participantFrames without filtering', () => {
+    it('should map participantFrames (objeto indexado por participantId, formato real da Riot Timeline API) sem filtrar', () => {
       const rawTimeline: RiotMatchTimelineDto = {
         metadata: {
           matchId: 'match123',
@@ -241,8 +241,8 @@ describe('raw-timeline.extractor', () => {
           frames: [
             {
               timestamp: 60000,
-              participantFrames: [
-                {
+              participantFrames: {
+                '1': {
                   participantId: 1,
                   totalGold: 1000,
                   currentGold: 500,
@@ -252,7 +252,7 @@ describe('raw-timeline.extractor', () => {
                   jungleMinionsKilled: 1,
                   position: { x: 100, y: 100 },
                 },
-                {
+                '2': {
                   participantId: 2,
                   totalGold: 900,
                   currentGold: 400,
@@ -262,7 +262,7 @@ describe('raw-timeline.extractor', () => {
                   jungleMinionsKilled: 0,
                   position: null,
                 },
-              ] as Array<Record<string, unknown>>,
+              },
               events: [] as Array<Record<string, unknown>>,
             },
           ] as Array<Record<string, unknown>>,
@@ -283,6 +283,47 @@ describe('raw-timeline.extractor', () => {
         position: { x: 100, y: 100 },
       });
       expect(result[0].participantFrames[1].position).toBeNull();
+    });
+
+    it('deve usar fallback 0 em campos numéricos ausentes de eventos e participantFrames', () => {
+      const rawTimeline: RiotMatchTimelineDto = {
+        metadata: { matchId: 'match123', participants: ['puuid-001'] },
+        info: {
+          frameInterval: 60000,
+          frames: [
+            {
+              timestamp: 60000,
+              participantFrames: {
+                '1': { participantId: 1 }, // sem totalGold/currentGold/level/xp/minionsKilled/jungleMinionsKilled/position
+              },
+              events: [
+                { type: 'CHAMPION_KILL', killerId: 1, victimId: 2 }, // sem timestamp/assistingParticipantIds/position
+              ] as Array<Record<string, unknown>>,
+            },
+          ] as Array<Record<string, unknown>>,
+        },
+      };
+
+      const result = extractFrames(rawTimeline);
+
+      expect(result[0].participantFrames[0]).toEqual({
+        participantId: 1,
+        totalGold: 0,
+        currentGold: 0,
+        level: 0,
+        xp: 0,
+        minionsKilled: 0,
+        jungleMinionsKilled: 0,
+        position: null,
+      });
+      expect(result[0].events[0]).toEqual({
+        type: 'CHAMPION_KILL',
+        timestamp: 0,
+        killerId: 1,
+        victimId: 2,
+        assistingParticipantIds: [],
+        position: { x: 0, y: 0 },
+      });
     });
   });
 

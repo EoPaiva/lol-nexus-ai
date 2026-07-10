@@ -59,7 +59,12 @@ export function extractFrames(rawTimeline: RiotMatchTimelineDto): TimelineFrame[
       })
       .filter((e): e is TimelineEvent => e !== null);
 
-    const participantFramesData = frame.participantFrames as Array<Record<string, unknown>>;
+    // Na Riot Timeline-V5 API, participantFrames é um objeto indexado por participantId
+    // ("1".."10"), não um array — diferente de info.participants/info.teams do endpoint
+    // de Match, que são arrays de verdade.
+    const participantFramesData = Object.values(
+      frame.participantFrames as Record<string, Record<string, unknown>>,
+    );
     const participantFrames = participantFramesData.map((pf) => ({
       participantId: (pf.participantId as number) ?? 0,
       totalGold: (pf.totalGold as number) ?? 0,
