@@ -73,8 +73,9 @@ Para inspecionar o relatório de uma partida específica sem depender da DM:
 
 ## AI Coach
 
-Logo após o relatório estatístico, o usuário recebe uma segunda DM com uma análise
-explicativa gerada por LLM (Gemini 2.5 Flash, free tier — sem custo de API):
+O relatório pós-partida chega com um botão **"🧠 Análise do Coach IA"** anexado — a
+análise explicativa gerada por LLM (Gemini 2.5 Flash, free tier — sem custo de API) é
+gerada sob demanda, só quando alguém clica:
 
 1. `ContextBuilder` monta um contexto compacto a partir do `PostGameReportDto` já
    calculado (nunca envia dados brutos da partida para a LLM) mais os resumos curtos das
@@ -86,31 +87,32 @@ explicativa gerada por LLM (Gemini 2.5 Flash, free tier — sem custo de API):
    resposta de forma defensiva — se a LLM devolver algo malformado, cai num fallback sem
    nunca lançar exceção.
 4. `AiCoachService` faz cache por `(riotAccountId, matchId)`: se a partida já foi
-   analisada, reaproveita o resultado e nunca rechama a LLM (controle de custo).
-5. `EmbedFactory.coachAnalysis` monta o embed (resumo, erros, acertos, próximos passos) e
-   `NotificationService` envia por DM, isolado num try/catch próprio — uma falha na IA
-   (chave ausente, rate limit, timeout) nunca impede a DM estatística de chegar.
+   analisada, reaproveita o resultado e nunca rechama a LLM (controle de custo) — cliques
+   repetidos no botão são instantâneos após o primeiro.
+5. Ao clicar, `CoachAnalysisButtonHandler` decodifica `matchId`/`riotAccountId` do
+   `customId` do botão, chama `AiCoachService.analyzeMatch` e responde com o embed de
+   `EmbedFactory.coachAnalysis`. Uma falha na IA (chave ausente, rate limit, timeout)
+   nunca derruba a interação — vira uma mensagem de erro amigável.
 
 Limitações atuais (adiadas para a Fase 5A): sem memória longa, sem chat conversacional,
 sem personalidades, sem planos diário/semanal.
 
-Para inspecionar a análise de uma partida específica sem depender da DM:
+Para inspecionar a análise de uma partida específica sem depender do botão:
 `pnpm verify:coach <matchId> <riotAccountId>`.
 
 ## Canal de notificações
 
-Por padrão, os relatórios pós-partida (estatístico + análise de IA) chegam por DM direta
-ao usuário dono da conta. Um administrador do servidor (permissão "Gerenciar Servidor")
-pode redirecionar essas notificações para um canal de texto do servidor:
+Por padrão, o relatório pós-partida chega por DM direta ao usuário dono da conta. Um
+administrador do servidor (permissão "Gerenciar Servidor") pode redirecionar essas
+notificações para um canal de texto do servidor:
 
 1. `/configurar-canal <canal>` salva o canal escolhido para aquele servidor.
 2. A partir da próxima vez que o usuário rodar `/vincular` **nesse servidor**, sua conta
    passa a "pertencer" a esse servidor para fins de notificação (o servidor mais recente
    onde o `/vincular` foi usado).
-3. Com canal configurado, as duas mensagens (relatório + análise de IA) de qualquer membro
-   vinculado àquele servidor vão para o canal em vez de DM. Sem canal configurado
-   (ou se o canal salvo for deletado/inacessível), o comportamento continua sendo DM —
-   nunca os dois ao mesmo tempo.
+3. Com canal configurado, o relatório (embed + botão de análise de IA) de qualquer membro
+   vinculado àquele servidor vai para o canal em vez de DM. Sem canal configurado
+   (ou se o canal salvo for deletado/inacessível), o comportamento continua sendo DM.
 
 ## Engines de análise
 
