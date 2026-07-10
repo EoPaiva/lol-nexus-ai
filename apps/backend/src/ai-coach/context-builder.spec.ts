@@ -16,6 +16,8 @@ describe('ContextBuilder', () => {
       matchId: 'match-123',
       win: true,
       championName: 'Ahri',
+      summonerName: 'uPaiva#BR1',
+      profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.10.1/img/profileicon/588.png',
       kills: 8,
       deaths: 2,
       assists: 12,
@@ -24,6 +26,7 @@ describe('ContextBuilder', () => {
       goldPerMin: 480,
       visionScore: 28,
       killParticipation: 0.75,
+      largestKillingSpree: 4,
       comparison: mockComparisonResult,
     };
 

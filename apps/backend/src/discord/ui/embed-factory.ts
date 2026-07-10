@@ -34,6 +34,7 @@ export class EmbedFactory {
   postGameReport(dto: PostGameReportDto): EmbedBuilder {
     const tone = dto.win ? EmbedTone.Success : EmbedTone.Error;
     const embed = this.base(tone)
+      .setAuthor({ name: dto.summonerName, iconURL: dto.profileIconUrl })
       .setTitle(dto.win ? '🏆 Vitória' : '💀 Derrota')
       .setDescription(dto.championName);
 
@@ -61,6 +62,11 @@ export class EmbedFactory {
       {
         name: '🎯 KP',
         value: `${(dto.killParticipation * 100).toFixed(0)}%`,
+        inline: true,
+      },
+      {
+        name: '🔥 Kill Streak Máximo',
+        value: `${dto.largestKillingSpree}`,
         inline: true,
       },
     );

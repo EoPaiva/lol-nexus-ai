@@ -27,11 +27,13 @@ describe('EmbedFactory', () => {
   });
 
   describe('postGameReport', () => {
-    it('usa EmbedTone.Success quando win é true', () => {
+    it('usa EmbedTone.Success quando win é true e mostra o icone/nome do invocador no author', () => {
       const dto: PostGameReportDto = {
         matchId: '123',
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 2,
         assists: 10,
@@ -40,6 +42,7 @@ describe('EmbedFactory', () => {
         goldPerMin: 450,
         visionScore: 25,
         killParticipation: 0.75,
+        largestKillingSpree: 4,
         comparison: null,
       };
 
@@ -49,6 +52,10 @@ describe('EmbedFactory', () => {
       expect(json.color).toBe(EmbedTone.Success);
       expect(json.title).toBe('🏆 Vitória');
       expect(json.description).toBe('Ahri');
+      expect(json.author).toEqual({
+        name: 'uPaiva#BR1',
+        icon_url: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
+      });
     });
 
     it('usa EmbedTone.Error quando win é false', () => {
@@ -56,6 +63,8 @@ describe('EmbedFactory', () => {
         matchId: '456',
         win: false,
         championName: 'Lux',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 2,
         deaths: 5,
         assists: 3,
@@ -64,6 +73,7 @@ describe('EmbedFactory', () => {
         goldPerMin: 350,
         visionScore: 12,
         killParticipation: 0.4,
+        largestKillingSpree: 1,
         comparison: null,
       };
 
@@ -75,11 +85,13 @@ describe('EmbedFactory', () => {
       expect(json.description).toBe('Lux');
     });
 
-    it('formata campos KDA, CS/min, Gold/min, Vision e KP corretamente', () => {
+    it('formata campos KDA, CS/min, Gold/min, Vision, KP e Kill Streak Máximo corretamente', () => {
       const dto: PostGameReportDto = {
         matchId: '789',
         win: true,
         championName: 'Yasuo',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 2,
         assists: 10,
@@ -88,6 +100,7 @@ describe('EmbedFactory', () => {
         goldPerMin: 450.75,
         visionScore: 25,
         killParticipation: 0.75,
+        largestKillingSpree: 6,
         comparison: null,
       };
 
@@ -120,6 +133,11 @@ describe('EmbedFactory', () => {
         value: '75%',
         inline: true,
       });
+      expect(fields).toContainEqual({
+        name: '🔥 Kill Streak Máximo',
+        value: '6',
+        inline: true,
+      });
     });
 
     it('mostra mensagem "primeira partida" quando comparison é null', () => {
@@ -127,6 +145,8 @@ describe('EmbedFactory', () => {
         matchId: '999',
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 2,
         assists: 10,
@@ -135,6 +155,7 @@ describe('EmbedFactory', () => {
         goldPerMin: 450,
         visionScore: 25,
         killParticipation: 0.75,
+        largestKillingSpree: 3,
         comparison: null,
       };
 
@@ -162,6 +183,8 @@ describe('EmbedFactory', () => {
         matchId: '111',
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 2,
         assists: 10,
@@ -170,6 +193,7 @@ describe('EmbedFactory', () => {
         goldPerMin: 450,
         visionScore: 25,
         killParticipation: 0.75,
+        largestKillingSpree: 3,
         comparison,
       };
 
@@ -200,6 +224,8 @@ describe('EmbedFactory', () => {
         matchId: '222',
         win: false,
         championName: 'Lux',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 2,
         deaths: 5,
         assists: 3,
@@ -208,6 +234,7 @@ describe('EmbedFactory', () => {
         goldPerMin: 500,
         visionScore: 15,
         killParticipation: 0.4,
+        largestKillingSpree: 2,
         comparison,
       };
 

@@ -11,7 +11,19 @@ describe('PostGameReportService', () => {
     gameCreation: new Date('2026-07-03T10:00:00Z'),
     gameDuration: 1800, // 30 minutes
     gameVersion: '14.13.1',
-    rawData: { test: true },
+    rawData: {
+      info: {
+        participants: [
+          {
+            puuid: 'puuid_target',
+            riotIdGameName: 'uPaiva',
+            riotIdTagLine: 'BR1',
+            profileIcon: 588,
+            largestKillingSpree: 4,
+          },
+        ],
+      },
+    },
     createdAt: new Date('2026-07-03T10:30:00Z'),
     updatedAt: new Date('2026-07-03T10:30:00Z'),
     deletedAt: null,
@@ -102,6 +114,8 @@ describe('PostGameReportService', () => {
         matchId: 'BR1_123',
         win: true,
         championName: 'Annie',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 2,
         assists: 10,
@@ -110,6 +124,7 @@ describe('PostGameReportService', () => {
         goldPerMin: 15000 / 30, // 500
         visionScore: 25,
         killParticipation: (5 + 10) / (5 + 3), // 15 / 8 = 1.875
+        largestKillingSpree: 4,
         comparison: {
           sampleSize: 3,
           kda: { average: 1.5, trend: 'up' },
@@ -359,6 +374,155 @@ describe('PostGameReportService', () => {
 
       expect(findById).toHaveBeenCalledWith('BR1_123');
       expect(findByMatchId).toHaveBeenCalledWith('BR1_123');
+    });
+
+    it('usa só o gameName (sem #tagLine) quando riotIdTagLine estiver vazio', async () => {
+      const matchWithoutTagLine = {
+        ...mockMatch,
+        rawData: {
+          info: {
+            participants: [
+              { puuid: 'puuid_target', riotIdGameName: 'SoloName', riotIdTagLine: '', profileIcon: 12, largestKillingSpree: 0 },
+            ],
+          },
+        },
+      };
+      const participants = [
+        {
+          id: 'p1',
+          matchId: 'BR1_123',
+          riotAccountId: 'acc_target',
+          puuid: 'puuid_target',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MID',
+          win: true,
+          kills: 5,
+          deaths: 2,
+          assists: 10,
+          cs: 250,
+          goldEarned: 15000,
+          visionScore: 25,
+          totalDamageToChampions: 20000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      ];
+
+      const findById = jest.fn().mockResolvedValue(matchWithoutTagLine);
+      const findByMatchId = jest.fn().mockResolvedValue(participants);
+      const compare = jest.fn().mockResolvedValue(null);
+
+      const matchRepo = makeMatchRepository(findById);
+      const participantRepo = makeMatchParticipantRepository(findByMatchId);
+      const comparisonService = makeHistoricalComparisonService(compare);
+
+      const service = new PostGameReportService(matchRepo, participantRepo, comparisonService);
+
+      const result = await service.buildReport('BR1_123', 'acc_target');
+
+      expect(result.summonerName).toBe('SoloName');
+      expect(result.largestKillingSpree).toBe(0);
+    });
+
+    it('monta o profileIconUrl no formato major.minor.1 do Data Dragon a partir do gameVersion de 4 segmentos', async () => {
+      const matchWithFourSegmentVersion = {
+        ...mockMatch,
+        gameVersion: '14.13.586.9876',
+        rawData: {
+          info: {
+            participants: [
+              { puuid: 'puuid_target', riotIdGameName: 'uPaiva', riotIdTagLine: 'BR1', profileIcon: 4567, largestKillingSpree: 7 },
+            ],
+          },
+        },
+      };
+      const participants = [
+        {
+          id: 'p1',
+          matchId: 'BR1_123',
+          riotAccountId: 'acc_target',
+          puuid: 'puuid_target',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MID',
+          win: true,
+          kills: 5,
+          deaths: 2,
+          assists: 10,
+          cs: 250,
+          goldEarned: 15000,
+          visionScore: 25,
+          totalDamageToChampions: 20000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      ];
+
+      const findById = jest.fn().mockResolvedValue(matchWithFourSegmentVersion);
+      const findByMatchId = jest.fn().mockResolvedValue(participants);
+      const compare = jest.fn().mockResolvedValue(null);
+
+      const matchRepo = makeMatchRepository(findById);
+      const participantRepo = makeMatchParticipantRepository(findByMatchId);
+      const comparisonService = makeHistoricalComparisonService(compare);
+
+      const service = new PostGameReportService(matchRepo, participantRepo, comparisonService);
+
+      const result = await service.buildReport('BR1_123', 'acc_target');
+
+      expect(result.profileIconUrl).toBe(
+        'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/4567.png',
+      );
+      expect(result.largestKillingSpree).toBe(7);
+    });
+
+    it('lança erro quando o puuid não é encontrado nos dados brutos da partida', async () => {
+      const matchWithoutParticipant = {
+        ...mockMatch,
+        rawData: { info: { participants: [] } },
+      };
+      const participants = [
+        {
+          id: 'p1',
+          matchId: 'BR1_123',
+          riotAccountId: 'acc_target',
+          puuid: 'puuid_target',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MID',
+          win: true,
+          kills: 5,
+          deaths: 2,
+          assists: 10,
+          cs: 250,
+          goldEarned: 15000,
+          visionScore: 25,
+          totalDamageToChampions: 20000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      ];
+
+      const findById = jest.fn().mockResolvedValue(matchWithoutParticipant);
+      const findByMatchId = jest.fn().mockResolvedValue(participants);
+      const compare = jest.fn().mockResolvedValue(null);
+
+      const matchRepo = makeMatchRepository(findById);
+      const participantRepo = makeMatchParticipantRepository(findByMatchId);
+      const comparisonService = makeHistoricalComparisonService(compare);
+
+      const service = new PostGameReportService(matchRepo, participantRepo, comparisonService);
+
+      await expect(service.buildReport('BR1_123', 'acc_target')).rejects.toThrow(
+        'Participant with puuid puuid_target not found in raw match data',
+      );
     });
   });
 });

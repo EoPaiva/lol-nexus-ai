@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Match } from '@prisma/client';
 import { MatchParticipantRepository } from '../match-participants/match-participant.repository';
 import { MatchRepository } from '../matches/match.repository';
 import {
@@ -9,6 +10,36 @@ import {
 } from '../statistics/statistics-engine';
 import { HistoricalComparisonService } from '../statistics/historical-comparison.service';
 import { PostGameReportDto } from './post-game-report.dto';
+
+interface RiotIdentity {
+  summonerName: string;
+  profileIconUrl: string;
+  largestKillingSpree: number;
+}
+
+function extractRiotIdentity(match: Match, puuid: string): RiotIdentity {
+  const rawMatch = match.rawData as unknown as { info: { participants: Array<Record<string, unknown>> } };
+  const participant = rawMatch.info.participants.find((p) => p.puuid === puuid);
+  if (!participant) {
+    throw new Error(`Participant with puuid ${puuid} not found in raw match data`);
+  }
+
+  const gameName = (participant.riotIdGameName as string | undefined) ?? '';
+  const tagLine = (participant.riotIdTagLine as string | undefined) ?? '';
+  const profileIconId = (participant.profileIcon as number | undefined) ?? 0;
+  const largestKillingSpree = (participant.largestKillingSpree as number | undefined) ?? 0;
+
+  // Data Dragon usa versoes no formato major.minor.1 (ex.: "14.13.1"), diferente do
+  // gameVersion de 4 segmentos que a Riot retorna pra partida (ex.: "14.13.586.1234").
+  const [major, minor] = match.gameVersion.split('.');
+  const ddragonVersion = `${major}.${minor}.1`;
+
+  return {
+    summonerName: tagLine !== '' ? `${gameName}#${tagLine}` : gameName,
+    profileIconUrl: `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/profileicon/${profileIconId}.png`,
+    largestKillingSpree,
+  };
+}
 
 @Injectable()
 export class PostGameReportService {
@@ -46,10 +77,14 @@ export class PostGameReportService {
       visionScore: self.visionScore,
     });
 
+    const identity = extractRiotIdentity(match, self.puuid);
+
     return {
       matchId,
       win: self.win,
       championName: self.championName,
+      summonerName: identity.summonerName,
+      profileIconUrl: identity.profileIconUrl,
       kills: self.kills,
       deaths: self.deaths,
       assists: self.assists,
@@ -58,6 +93,7 @@ export class PostGameReportService {
       goldPerMin,
       visionScore: self.visionScore,
       killParticipation,
+      largestKillingSpree: identity.largestKillingSpree,
       comparison,
     };
   }

@@ -137,6 +137,8 @@ describe('NotificationService', () => {
         matchId,
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 1,
         assists: 10,
@@ -145,6 +147,7 @@ describe('NotificationService', () => {
         goldPerMin: 1200,
         visionScore: 25,
         killParticipation: 0.8,
+        largestKillingSpree: 3,
         comparison: null,
       };
 
@@ -206,6 +209,8 @@ describe('NotificationService', () => {
         matchId,
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 1,
         assists: 10,
@@ -214,6 +219,7 @@ describe('NotificationService', () => {
         goldPerMin: 1200,
         visionScore: 25,
         killParticipation: 0.8,
+        largestKillingSpree: 3,
         comparison: null,
       };
 
@@ -264,6 +270,8 @@ describe('NotificationService', () => {
         matchId,
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 1,
         assists: 10,
@@ -272,6 +280,7 @@ describe('NotificationService', () => {
         goldPerMin: 1200,
         visionScore: 25,
         killParticipation: 0.8,
+        largestKillingSpree: 3,
         comparison: null,
       };
 
@@ -335,6 +344,8 @@ describe('NotificationService', () => {
         matchId,
         win: true,
         championName: 'Ahri',
+        summonerName: 'uPaiva#BR1',
+        profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
         kills: 5,
         deaths: 1,
         assists: 10,
@@ -343,6 +354,7 @@ describe('NotificationService', () => {
         goldPerMin: 1200,
         visionScore: 25,
         killParticipation: 0.8,
+        largestKillingSpree: 3,
         comparison: null,
       };
       (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
@@ -378,6 +390,8 @@ describe('NotificationService', () => {
           matchId,
           win: true,
           championName: 'Ahri',
+          summonerName: 'uPaiva#BR1',
+          profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
           kills: 5,
           deaths: 1,
           assists: 10,
@@ -386,6 +400,7 @@ describe('NotificationService', () => {
           goldPerMin: 1200,
           visionScore: 25,
           killParticipation: 0.8,
+          largestKillingSpree: 3,
           comparison: null,
         };
         (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
@@ -424,6 +439,8 @@ describe('NotificationService', () => {
           matchId,
           win: true,
           championName: 'Ahri',
+          summonerName: 'uPaiva#BR1',
+          profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
           kills: 5,
           deaths: 1,
           assists: 10,
@@ -432,6 +449,7 @@ describe('NotificationService', () => {
           goldPerMin: 1200,
           visionScore: 25,
           killParticipation: 0.8,
+          largestKillingSpree: 3,
           comparison: null,
         };
         (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
@@ -476,6 +494,8 @@ describe('NotificationService', () => {
           matchId,
           win: true,
           championName: 'Ahri',
+          summonerName: 'uPaiva#BR1',
+          profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
           kills: 5,
           deaths: 1,
           assists: 10,
@@ -484,6 +504,7 @@ describe('NotificationService', () => {
           goldPerMin: 1200,
           visionScore: 25,
           killParticipation: 0.8,
+          largestKillingSpree: 3,
           comparison: null,
         };
         (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
@@ -533,6 +554,8 @@ describe('NotificationService', () => {
           matchId,
           win: true,
           championName: 'Ahri',
+          summonerName: 'uPaiva#BR1',
+          profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
           kills: 5,
           deaths: 1,
           assists: 10,
@@ -541,6 +564,7 @@ describe('NotificationService', () => {
           goldPerMin: 1200,
           visionScore: 25,
           killParticipation: 0.8,
+          largestKillingSpree: 3,
           comparison: null,
         };
         (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
@@ -589,6 +613,8 @@ describe('NotificationService', () => {
           matchId,
           win: true,
           championName: 'Ahri',
+          summonerName: 'uPaiva#BR1',
+          profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
           kills: 5,
           deaths: 1,
           assists: 10,
@@ -597,6 +623,7 @@ describe('NotificationService', () => {
           goldPerMin: 1200,
           visionScore: 25,
           killParticipation: 0.8,
+          largestKillingSpree: 3,
           comparison: null,
         };
         (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
@@ -643,6 +670,8 @@ describe('NotificationService', () => {
           matchId,
           win: true,
           championName: 'Ahri',
+          summonerName: 'uPaiva#BR1',
+          profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
           kills: 5,
           deaths: 1,
           assists: 10,
@@ -651,6 +680,7 @@ describe('NotificationService', () => {
           goldPerMin: 1200,
           visionScore: 25,
           killParticipation: 0.8,
+          largestKillingSpree: 3,
           comparison: null,
         };
         (mockPostGameReport.buildReport as jest.Mock).mockResolvedValue(report);
