@@ -122,7 +122,7 @@ async function main(): Promise<void> {
     const participantIdToTeamId = new Map<number, number>();
     for (let i = 0; i < participantsArray.length; i++) {
       const participant = participantsArray[i];
-      const pId = i + 1; // participantId is 1-indexed
+      const pId = (participant.participantId as number) ?? i + 1; // fallback pro indice so se o campo faltar
       const teamId = (participant.teamId as number) ?? 0;
       participantIdToTeamId.set(pId, teamId);
     }
