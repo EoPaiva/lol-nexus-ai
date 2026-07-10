@@ -238,7 +238,7 @@ describe('raw-participant.extractor', () => {
       expect(result.inhibitorKills).toBe(0);
     });
 
-    it('should throw error if team not found', () => {
+    it('should return zeroed objectives if team not found (ex.: Arena, sem objetivos classicos)', () => {
       const rawMatch: RiotMatchDto = {
         metadata: {
           matchId: 'match123',
@@ -255,9 +255,17 @@ describe('raw-participant.extractor', () => {
         },
       };
 
-      expect(() => extractTeamObjectives(rawMatch, 200)).toThrow(
-        'Team with teamId 200 not found in match',
-      );
+      const result = extractTeamObjectives(rawMatch, 200);
+
+      expect(result).toEqual({
+        teamId: 200,
+        win: false,
+        dragonKills: 0,
+        baronKills: 0,
+        riftHeraldKills: 0,
+        towerKills: 0,
+        inhibitorKills: 0,
+      });
     });
 
     it('should handle multiple teams and extract the correct one', () => {

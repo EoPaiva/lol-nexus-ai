@@ -44,8 +44,20 @@ export function extractTeamObjectives(
   const teamsData = rawMatch.info.teams as Array<Record<string, unknown>>;
   const team = teamsData.find((t) => (t.teamId as number) === teamId);
 
+  // Filas fora do formato classico (ex.: Arena, queueId 1750) podem nao ter uma entrada
+  // de time por teamId de participante -- degrada pra zeros em vez de lancar, mesmo
+  // principio de "nunca NaN/nunca throw em dado externo incompleto" ja usado nos demais
+  // campos desta extractor.
   if (!team) {
-    throw new Error(`Team with teamId ${teamId} not found in match`);
+    return {
+      teamId,
+      win: false,
+      dragonKills: 0,
+      baronKills: 0,
+      riftHeraldKills: 0,
+      towerKills: 0,
+      inhibitorKills: 0,
+    };
   }
 
   const objectives = team.objectives as Record<string, Record<string, unknown>>;
