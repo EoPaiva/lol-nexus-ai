@@ -5,6 +5,7 @@ import { MatchRepository } from '../matches/match.repository';
 import { RiotAccountRepository } from '../riot-accounts/riot-account.repository';
 import { LoggerService } from '../logger/logger.service';
 import { NotificationService } from '../notifications/notification.service';
+import { MatchTimelineRepository } from '../match-timeline/match-timeline.repository';
 import { mapRiotMatch } from './match-import.mapper';
 
 @Injectable()
@@ -15,6 +16,7 @@ export class MatchImportService {
     private readonly riotAccountRepository: RiotAccountRepository,
     private readonly logger: LoggerService,
     private readonly notifications: NotificationService,
+    private readonly matchTimeline: MatchTimelineRepository,
   ) {}
 
   async importMatch(matchId: string, region: RiotPlatformRegion): Promise<void> {
@@ -58,6 +60,18 @@ export class MatchImportService {
       matchId,
       participantCount: participants.length,
     });
+
+    // Fetch and persist timeline (wrapped in separate try/catch so timeline failures
+    // never cause the import job to be marked as failed by BullMQ and retried)
+    try {
+      const timeline = await this.gateway.getMatchTimeline(matchId, region);
+      await this.matchTimeline.upsert(matchId, timeline);
+    } catch (error) {
+      this.logger.warn('Falha ao buscar/persistir timeline da partida', 'MatchImportService', {
+        matchId,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
 
     // Notify about new match (wrapped in separate try/catch so notification failures
     // never cause the import job to be marked as failed by BullMQ and retried)
