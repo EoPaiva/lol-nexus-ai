@@ -17,7 +17,7 @@ describe('PostGameReportService', () => {
           {
             puuid: 'puuid_target',
             riotIdGameName: 'uPaiva',
-            riotIdTagLine: 'BR1',
+            riotIdTagline: 'BR1',
             profileIcon: 588,
             largestKillingSpree: 4,
           },
@@ -376,13 +376,13 @@ describe('PostGameReportService', () => {
       expect(findByMatchId).toHaveBeenCalledWith('BR1_123');
     });
 
-    it('usa só o gameName (sem #tagLine) quando riotIdTagLine estiver vazio', async () => {
+    it('usa só o gameName (sem #tagLine) quando riotIdTagline estiver vazio', async () => {
       const matchWithoutTagLine = {
         ...mockMatch,
         rawData: {
           info: {
             participants: [
-              { puuid: 'puuid_target', riotIdGameName: 'SoloName', riotIdTagLine: '', profileIcon: 12, largestKillingSpree: 0 },
+              { puuid: 'puuid_target', riotIdGameName: 'SoloName', riotIdTagline: '', profileIcon: 12, largestKillingSpree: 0 },
             ],
           },
         },
@@ -434,7 +434,7 @@ describe('PostGameReportService', () => {
         rawData: {
           info: {
             participants: [
-              { puuid: 'puuid_target', riotIdGameName: 'uPaiva', riotIdTagLine: 'BR1', profileIcon: 4567, largestKillingSpree: 7 },
+              { puuid: 'puuid_target', riotIdGameName: 'uPaiva', riotIdTagline: 'BR1', profileIcon: 4567, largestKillingSpree: 7 },
             ],
           },
         },

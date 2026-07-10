@@ -25,7 +25,7 @@ function extractRiotIdentity(match: Match, puuid: string): RiotIdentity {
   }
 
   const gameName = (participant.riotIdGameName as string | undefined) ?? '';
-  const tagLine = (participant.riotIdTagLine as string | undefined) ?? '';
+  const tagLine = (participant.riotIdTagline as string | undefined) ?? '';
   const profileIconId = (participant.profileIcon as number | undefined) ?? 0;
   const largestKillingSpree = (participant.largestKillingSpree as number | undefined) ?? 0;
 

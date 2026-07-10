@@ -49,6 +49,8 @@ describe('AiCoachService', () => {
     matchId: 'BR1_123',
     win: true,
     championName: 'Annie',
+    summonerName: 'uPaiva#BR1',
+    profileIconUrl: 'https://ddragon.leagueoflegends.com/cdn/14.13.1/img/profileicon/588.png',
     kills: 5,
     deaths: 2,
     assists: 10,
@@ -57,6 +59,7 @@ describe('AiCoachService', () => {
     goldPerMin: 500,
     visionScore: 25,
     killParticipation: 1.875,
+    largestKillingSpree: 4,
     comparison: null,
   };
 
