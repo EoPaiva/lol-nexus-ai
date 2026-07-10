@@ -112,6 +112,47 @@ pode redirecionar essas notificações para um canal de texto do servidor:
    (ou se o canal salvo for deletado/inacessível), o comportamento continua sendo DM —
    nunca os dois ao mesmo tempo.
 
+## Engines de análise
+
+Além das estatísticas e comparação histórica já usadas no relatório pós-partida (Fase
+2B), o sistema calcula métricas derivadas mais ricas a partir de duas fontes: os dados
+brutos da partida (já persistidos em `Match.rawData` desde a Fase 2A) e a **Timeline**
+da partida (frames a cada minuto + eventos granulares — kills, objetivos, wards,
+prédios), buscada e persistida em `MatchTimeline.rawData` logo após o import de cada
+partida nova (best-effort: uma falha ao buscar a timeline nunca impede o resto do
+import nem a notificação).
+
+Seis engines, todos funções puras e testadas isoladamente:
+
+- **`ObjectiveEngine`** — totais de dragões/barões/arautos/torres/inibidores do time,
+  participação individual (quem realmente acertou o abate do objetivo) e detecção de
+  alma de dragão.
+- **`VisionEngine`** — vision score por minuto, eficiência de wards (colocadas vs.
+  destruídas) e contagem de eventos de warding por jogador.
+- **`DamageEngine`** — distribuição de dano (físico/mágico/verdadeiro), dano por minuto,
+  taxa de mitigação e participação no dano a objetivos do time.
+- **`GoldEngine`** — curva de gold/XP ao longo da partida, diferença de gold contra
+  qualquer outro jogador em um instante específico, e detecção de "power spikes"
+  (saltos de gold que indicam compra de item importante).
+- **`FarmEngine`** — split de CS entre rota e jungle, curva de CS e diferença de CS
+  contra outro jogador ao longo do tempo (reaproveita `computeCsPerMin` do
+  `StatisticsEngine` da Fase 2B).
+- **`TeamfightEngine`** — detecta lutas em equipe agrupando abates próximos no tempo e
+  no espaço (clustering guloso, não heurística de IA), descartando escaramuças
+  isoladas abaixo do mínimo de abates configurado.
+- **`LaneAnalyzer`** — encontra o oponente de rota, divide a partida em fases
+  (early/mid/late game) e calcula a pressão de rota (diferença média de gold/XP) contra
+  o oponente direto.
+
+Estes engines ainda **não têm exposição em Discord nem no dashboard** — são a camada de
+cálculo, verificada e testada nesta fase, que as Fases 3B/4B/5A vão consumir (dashboard
+web, Estimated MMR, coach avançado). Mesmo padrão da Fase 2B, onde `StatisticsEngine`
+só ganhou uma superfície visível (o relatório pós-partida) numa task posterior.
+
+Para inspecionar todos os engines rodando sobre uma partida real (com e sem timeline
+disponível):
+`pnpm verify:analysis <matchId> <riotAccountId>`.
+
 ## Documentação
 
 - `docs/LoL-Nexus-AI-Documento-01-Product-Vision.md` — visão de produto
