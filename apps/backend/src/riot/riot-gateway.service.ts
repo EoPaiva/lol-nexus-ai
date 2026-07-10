@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { RiotAccountDto, RiotMatchDto, RiotLeagueEntryDto } from './riot-gateway.dto';
+import { RiotAccountDto, RiotMatchDto, RiotLeagueEntryDto, RiotMatchTimelineDto } from './riot-gateway.dto';
 import { RiotCacheService } from './riot-cache.service';
 import { RiotCircuitBreakerService } from './riot-circuit-breaker.service';
 import { RiotHttpClient } from './riot-http-client.service';
@@ -51,6 +51,14 @@ export class RiotGatewayService {
     const cacheKey = `riot:match:${matchId}`;
     return this.cache.getOrSet(cacheKey, MATCH_TTL_SECONDS, () =>
       this.guarded(() => this.http.request<RiotMatchDto>(host, `/lol/match/v5/matches/${matchId}`)),
+    );
+  }
+
+  async getMatchTimeline(matchId: string, region: RiotPlatformRegion): Promise<RiotMatchTimelineDto> {
+    const host = this.regionRouter.continentalHost(region);
+    const cacheKey = `riot:timeline:${matchId}`;
+    return this.cache.getOrSet(cacheKey, MATCH_TTL_SECONDS, () =>
+      this.guarded(() => this.http.request<RiotMatchTimelineDto>(host, `/lol/match/v5/matches/${matchId}/timeline`)),
     );
   }
 

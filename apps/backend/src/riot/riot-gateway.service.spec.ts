@@ -94,4 +94,16 @@ describe('RiotGatewayService', () => {
     expect(http.request).toHaveBeenCalledWith('euw1', '/lol/league/v4/entries/by-puuid/puuid-2');
     expect(result).toEqual([]);
   });
+
+  it('getMatchTimeline cacheia por 7 dias usando o id da partida como chave', async () => {
+    http.request.mockResolvedValue({
+      metadata: { matchId: 'BR1_1', participants: ['puuid1', 'puuid2'] },
+      info: { frameInterval: 60000, frames: [] },
+    });
+
+    await gateway.getMatchTimeline('BR1_1', 'BR1');
+
+    expect(cache.getOrSet).toHaveBeenCalledWith('riot:timeline:BR1_1', 604_800, expect.any(Function));
+    expect(http.request).toHaveBeenCalledWith('americas', '/lol/match/v5/matches/BR1_1/timeline');
+  });
 });

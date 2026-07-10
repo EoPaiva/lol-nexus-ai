@@ -20,3 +20,14 @@ export interface RiotLeagueEntryDto {
   wins: number;
   losses: number;
 }
+
+export interface RiotMatchTimelineDto {
+  metadata: {
+    matchId: string;
+    participants: string[];
+  };
+  info: {
+    frameInterval: number;
+    frames: Array<Record<string, unknown>>;
+  };
+}
