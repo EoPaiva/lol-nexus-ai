@@ -5,6 +5,7 @@ import { correlationStorage } from '../logger/correlation.storage';
 import { LoggerService } from '../logger/logger.service';
 import { CommandRegistryService } from './command-registry.service';
 import { DISCORD_CLIENT } from './discord.constants';
+import { CoachAnalysisButtonHandler } from './interactions/coach-analysis-button.handler';
 
 @Injectable()
 export class InteractionHandlerService implements OnModuleInit {
@@ -12,6 +13,7 @@ export class InteractionHandlerService implements OnModuleInit {
     @Inject(DISCORD_CLIENT) private readonly client: Client,
     private readonly registry: CommandRegistryService,
     private readonly logger: LoggerService,
+    private readonly coachAnalysisButtonHandler: CoachAnalysisButtonHandler,
   ) {}
 
   onModuleInit(): void {
@@ -21,6 +23,20 @@ export class InteractionHandlerService implements OnModuleInit {
   }
 
   async handle(interaction: Interaction): Promise<void> {
+    if (interaction.isButton()) {
+      await correlationStorage.run({ correlationId: randomUUID() }, async () => {
+        try {
+          await this.coachAnalysisButtonHandler.handle(interaction);
+        } catch (err) {
+          this.logger.error('Erro ao processar botão', 'InteractionHandler', {
+            err,
+            customId: interaction.customId,
+          });
+        }
+      });
+      return;
+    }
+
     if (!interaction.isChatInputCommand()) {
       return;
     }

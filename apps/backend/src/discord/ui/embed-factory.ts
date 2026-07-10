@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { EmbedBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import type { PostGameReportDto } from '../../post-game-report/post-game-report.dto';
 import type { ComparisonResult } from '../../statistics/historical-comparison.service';
 import type { CoachAnalysisDto } from '../../ai-coach/coach-analysis.dto';
+import { buildCoachAnalysisCustomId } from '../coach-analysis-button.util';
 
 export enum EmbedTone {
   Brand = 0x0ac8b9,
@@ -77,6 +78,15 @@ export class EmbedFactory {
     }
 
     return embed;
+  }
+
+  coachAnalysisButtonRow(matchId: string, riotAccountId: string): ActionRowBuilder<ButtonBuilder> {
+    const button = new ButtonBuilder()
+      .setCustomId(buildCoachAnalysisCustomId(matchId, riotAccountId))
+      .setLabel('🧠 Análise do Coach IA')
+      .setStyle(ButtonStyle.Primary);
+
+    return new ActionRowBuilder<ButtonBuilder>().addComponents(button);
   }
 
   coachAnalysis(dto: CoachAnalysisDto): EmbedBuilder {

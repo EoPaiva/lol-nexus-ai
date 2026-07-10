@@ -226,6 +226,27 @@ describe('EmbedFactory', () => {
     });
   });
 
+  describe('coachAnalysisButtonRow', () => {
+    it('cria um ActionRow com um botão cujo customId codifica matchId e riotAccountId', () => {
+      const row = factory.coachAnalysisButtonRow('BR1_123', 'account-1');
+      const json = row.toJSON();
+
+      expect(json.components).toHaveLength(1);
+      const button = json.components[0] as { custom_id: string; label: string; style: number };
+      expect(button.custom_id).toBe('coach-analysis:BR1_123:account-1');
+      expect(button.label).toBe('🧠 Análise do Coach IA');
+    });
+
+    it('gera customIds diferentes para partidas/contas diferentes', () => {
+      const rowA = factory.coachAnalysisButtonRow('BR1_1', 'account-a').toJSON();
+      const rowB = factory.coachAnalysisButtonRow('BR1_2', 'account-b').toJSON();
+
+      const buttonA = rowA.components[0] as { custom_id: string };
+      const buttonB = rowB.components[0] as { custom_id: string };
+      expect(buttonA.custom_id).not.toBe(buttonB.custom_id);
+    });
+  });
+
   describe('coachAnalysis', () => {
     it('cria embed com tom Info, título e descrição corretos', () => {
       const dto: CoachAnalysisDto = {

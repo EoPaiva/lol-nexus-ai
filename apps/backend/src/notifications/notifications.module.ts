@@ -4,7 +4,6 @@ import { RiotAccountsModule } from '../riot-accounts/riot-accounts.module';
 import { UsersModule } from '../users/users.module';
 import { PostGameReportModule } from '../post-game-report/post-game-report.module';
 import { DiscordModule } from '../discord/discord.module';
-import { AiCoachModule } from '../ai-coach/ai-coach.module';
 import { GuildConfigModule } from '../guild-config/guild-config.module';
 import { NotificationService } from './notification.service';
 
@@ -15,7 +14,6 @@ import { NotificationService } from './notification.service';
     UsersModule,
     PostGameReportModule,
     DiscordModule,
-    AiCoachModule,
     GuildConfigModule,
   ],
   providers: [NotificationService],

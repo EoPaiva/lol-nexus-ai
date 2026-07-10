@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Client, EmbedBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, Client, EmbedBuilder } from 'discord.js';
 import { MatchParticipantRepository } from '../match-participants/match-participant.repository';
 import { RiotAccountRepository } from '../riot-accounts/riot-account.repository';
 import { UserRepository } from '../users/user.repository';
@@ -7,12 +7,11 @@ import { PostGameReportService } from '../post-game-report/post-game-report.serv
 import { EmbedFactory } from '../discord/ui/embed-factory';
 import { DISCORD_CLIENT } from '../discord/discord.constants';
 import { LoggerService } from '../logger/logger.service';
-import { AiCoachService } from '../ai-coach/ai-coach.service';
 import { GuildConfigRepository } from '../guild-config/guild-config.repository';
 import type { User } from '@prisma/client';
 
 interface NotificationTarget {
-  send(options: { embeds: EmbedBuilder[] }): Promise<unknown>;
+  send(options: { embeds: EmbedBuilder[]; components?: ActionRowBuilder<ButtonBuilder>[] }): Promise<unknown>;
 }
 
 @Injectable()
@@ -25,7 +24,6 @@ export class NotificationService {
     private readonly embeds: EmbedFactory,
     @Inject(DISCORD_CLIENT) private readonly client: Client,
     private readonly logger: LoggerService,
-    private readonly aiCoach: AiCoachService,
     private readonly guildConfigs: GuildConfigRepository,
   ) {}
 
@@ -75,20 +73,9 @@ export class NotificationService {
 
       const report = await this.postGameReport.buildReport(matchId, riotAccountId);
       const embed = this.embeds.postGameReport(report);
+      const coachButtonRow = this.embeds.coachAnalysisButtonRow(matchId, riotAccountId);
 
-      await target.send({ embeds: [embed] });
-
-      try {
-        const analysis = await this.aiCoach.analyzeMatch(matchId, riotAccountId);
-        const coachEmbed = this.embeds.coachAnalysis(analysis);
-        await target.send({ embeds: [coachEmbed] });
-      } catch (error) {
-        this.logger.warn('Falha ao gerar/enviar análise de IA', 'NotificationService', {
-          riotAccountId,
-          matchId,
-          error: error instanceof Error ? error.message : String(error),
-        });
-      }
+      await target.send({ embeds: [embed], components: [coachButtonRow] });
     } catch (error) {
       this.logger.warn('Falha ao notificar participante', 'NotificationService', {
         riotAccountId,
