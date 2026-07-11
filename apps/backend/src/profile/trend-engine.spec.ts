@@ -106,4 +106,43 @@ describe('TrendEngine', () => {
       expect(Math.abs(result.delta - 1)).toBeLessThan(0.1);
     });
   });
+
+  describe('Distinct non-repeating values (catches window-slicing off-by-one)', () => {
+    it('should correctly compute delta with distinct values; off-by-one window bugs would produce noticeably different averages', () => {
+      // 10 genuinely distinct, non-repeating values chosen to catch off-by-one errors
+      // Any shift in window boundaries changes the computed average in a non-coincidental way
+      //
+      // Data: [15, 42, 8, 63, 27, 91, 33, 12, 78, 50]
+      // windowSize = min(10, floor(10/2)) = 5
+      //
+      // CORRECT SLICING:
+      // previous = slice(-10, -5) = indices [0-4] = [15, 42, 8, 63, 27]
+      //   sum = 15+42+8+63+27 = 155 → avg = 31
+      // recent = slice(-5) = indices [5-9] = [91, 33, 12, 78, 50]
+      //   sum = 91+33+12+78+50 = 264 → avg = 52.8
+      // delta = 52.8 - 31 = 21.8
+      //
+      // FULL-ARRAY STATS (for CV check):
+      // mean = (15+42+8+63+27+91+33+12+78+50)/10 = 419/10 = 41.9
+      // variance (of squared deviations from mean):
+      //   (15-41.9)² + (42-41.9)² + (8-41.9)² + (63-41.9)² + (27-41.9)² +
+      //   (91-41.9)² + (33-41.9)² + (12-41.9)² + (78-41.9)² + (50-41.9)²
+      //   = 723.61 + 0.01 + 1149.21 + 445.21 + 222.01 + 2410.81 + 79.21 + 894.01 + 1303.21 + 65.61
+      //   = 7293.10
+      // variance = 7293.10 / 10 = 729.31
+      // stddev = √729.31 ≈ 27.01
+      // CV = 27.01 / 41.9 ≈ 0.644 > OSCILLATION_CV_THRESHOLD (0.4)
+      // → Classification is 'oscilando' (CV check takes priority)
+      //
+      // OFF-BY-ONE DETECTION (if windowSize were 4 or 6):
+      //   windowSize=4: previous=[42,8,63,27]→avg=35, recent=[91,33,12,78]→avg=53.5, delta=18.5 ≠ 21.8
+      //   windowSize=6: previous=[15,42,8,63]→avg=32, recent=[27,91,33,12,78,50]→avg=48.5, delta=16.5 ≠ 21.8
+      const performanceScores = [15, 42, 8, 63, 27, 91, 33, 12, 78, 50];
+
+      const result = analyzeTrend(performanceScores);
+
+      expect(result.classification).toBe('oscilando');
+      expect(Math.abs(result.delta - 21.8)).toBeLessThan(0.01);
+    });
+  });
 });
