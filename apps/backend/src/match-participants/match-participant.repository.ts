@@ -22,4 +22,16 @@ export class MatchParticipantRepository {
       take: limit,
     });
   }
+
+  findHistoryByRiotAccountId(
+    riotAccountId: string,
+    limit: number,
+  ): Promise<Prisma.MatchParticipantGetPayload<{ include: { match: { include: { participants: true } } } }>[]> {
+    return this.prisma.matchParticipant.findMany({
+      where: { riotAccountId },
+      include: { match: { include: { participants: true } } },
+      orderBy: { match: { gameCreation: 'desc' } },
+      take: limit,
+    });
+  }
 }

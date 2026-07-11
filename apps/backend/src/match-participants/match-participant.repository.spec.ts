@@ -108,4 +108,27 @@ describe('MatchParticipantRepository', () => {
     expect(result).toEqual(mockParticipants);
     expect(result[0].match.gameCreation).toEqual(new Date('2026-07-03T10:00:00Z'));
   });
+
+  it('findHistoryByRiotAccountId queries with correct conditions and ordering including all participants', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const repo = new MatchParticipantRepository(makePrisma({ findMany }));
+
+    await repo.findHistoryByRiotAccountId('ra1', 10);
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: { riotAccountId: 'ra1' },
+      include: { match: { include: { participants: true } } },
+      orderBy: { match: { gameCreation: 'desc' } },
+      take: 10,
+    });
+  });
+
+  it('findHistoryByRiotAccountId returns empty array when no history exists', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const repo = new MatchParticipantRepository(makePrisma({ findMany }));
+
+    const result = await repo.findHistoryByRiotAccountId('ra1', 10);
+
+    expect(result).toEqual([]);
+  });
 });
