@@ -73,27 +73,27 @@ describe('computePerformanceScore', () => {
   });
 
   test('CS clamp case - high CS/min clamped to 100', () => {
-    // High CS: 200 CS in 20 min = 10 CS/min
-    // csScore = min(100, (10 / 10) * 100) = 100 (CLAMPED)
+    // High CS: 300 CS in 20 min = 15 CS/min
+    // csScore = min(100, (15 / 10) * 100) = min(100, 150) = 100 (CLAMPED)
     const entry: MatchHistoryEntry = {
       ...baselineEntry,
       kills: 5,
       deaths: 2,
       assists: 5,
-      cs: 200, // 200 / 20 = 10 per min
+      cs: 300, // 300 / 20 = 15 per min
       goldEarned: 5000,
       visionScore: 20,
       teamKills: 12,
     };
 
     // kda = (5+5) / 2 = 5
-    // csPerMin = 200 / 20 = 10
+    // csPerMin = 300 / 20 = 15
     // goldPerMin = 5000 / 20 = 250
     // visionPerMin = 20 / 20 = 1
     // kp = (5+5) / 12 = 0.8333
     //
     // kdaScore = min(100, 5 * 20) = 100
-    // csScore = min(100, (10 / 10) * 100) = 100
+    // csScore = min(100, (15 / 10) * 100) = min(100, 150) = 100 (CLAMPED - raw would be 150)
     // goldScore = min(100, (250 / 500) * 100) = 50
     // visionScoreNorm = min(100, (1 / 2) * 100) = 50
     // kpScore = min(100, 0.8333 * 100) = 83.33
@@ -105,28 +105,28 @@ describe('computePerformanceScore', () => {
   });
 
   test('gold clamp case - high gold/min clamped to 100', () => {
-    // High gold: 10000 gold in 20 min = 500 gold/min
-    // goldScore = min(100, (500 / 500) * 100) = 100 (CLAMPED)
+    // High gold: 16000 gold in 20 min = 800 gold/min
+    // goldScore = min(100, (800 / 500) * 100) = min(100, 160) = 100 (CLAMPED)
     const entry: MatchHistoryEntry = {
       ...baselineEntry,
       kills: 5,
       deaths: 2,
       assists: 5,
       cs: 100,
-      goldEarned: 10000, // 10000 / 20 = 500 per min
+      goldEarned: 16000, // 16000 / 20 = 800 per min
       visionScore: 20,
       teamKills: 12,
     };
 
     // kda = (5+5) / 2 = 5
     // csPerMin = 100 / 20 = 5
-    // goldPerMin = 10000 / 20 = 500
+    // goldPerMin = 16000 / 20 = 800
     // visionPerMin = 20 / 20 = 1
     // kp = (5+5) / 12 = 0.8333
     //
     // kdaScore = min(100, 5 * 20) = 100
     // csScore = min(100, (5 / 10) * 100) = 50
-    // goldScore = min(100, (500 / 500) * 100) = 100
+    // goldScore = min(100, (800 / 500) * 100) = min(100, 160) = 100 (CLAMPED - raw would be 160)
     // visionScoreNorm = min(100, (1 / 2) * 100) = 50
     // kpScore = min(100, 0.8333 * 100) = 83.33
     //
