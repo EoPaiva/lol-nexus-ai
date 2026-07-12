@@ -63,4 +63,40 @@ describe('AppConfigService', () => {
     expect(config.geminiApiKey).toBeUndefined();
     await moduleRef.close();
   });
+
+  it('aplica valor padrão para DASHBOARD_ORIGIN quando não setada', async () => {
+    // Não setar DASHBOARD_ORIGIN em process.env para testar o default
+    delete process.env.DASHBOARD_ORIGIN;
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          ignoreEnvFile: true,
+          validationSchema: envValidationSchema,
+          validationOptions: { allowUnknown: true, abortEarly: false },
+        }),
+      ],
+      providers: [AppConfigService],
+    }).compile();
+    const config = moduleRef.get(AppConfigService);
+    expect(config.dashboardOrigin).toBe('http://localhost:3001');
+    await moduleRef.close();
+  });
+
+  it('respeita valor customizado para DASHBOARD_ORIGIN quando setada', async () => {
+    const customOrigin = 'https://dashboard.example.com';
+    process.env.DASHBOARD_ORIGIN = customOrigin;
+    const moduleRef = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({
+          ignoreEnvFile: true,
+          validationSchema: envValidationSchema,
+          validationOptions: { allowUnknown: true, abortEarly: false },
+        }),
+      ],
+      providers: [AppConfigService],
+    }).compile();
+    const config = moduleRef.get(AppConfigService);
+    expect(config.dashboardOrigin).toBe(customOrigin);
+    await moduleRef.close();
+  });
 });

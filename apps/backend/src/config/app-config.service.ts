@@ -22,6 +22,10 @@ export class AppConfigService {
     return this.config.get('REDIS_URL', { infer: true });
   }
 
+  get dashboardOrigin(): string {
+    return this.config.get('DASHBOARD_ORIGIN', { infer: true });
+  }
+
   get riotApiKey(): string | undefined {
     const value = this.config.get('RIOT_API_KEY', { infer: true });
     return value === '' ? undefined : value;

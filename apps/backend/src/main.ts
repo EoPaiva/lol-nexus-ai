@@ -9,6 +9,7 @@ async function bootstrap(): Promise<void> {
   app.useLogger(app.get(NestLoggerAdapter));
   const config = app.get(AppConfigService);
   const logger = app.get(LoggerService);
+  app.enableCors({ origin: config.dashboardOrigin });
   await app.listen(config.port);
   logger.info(`Aplicação iniciada na porta ${config.port}`, 'Bootstrap');
 }

@@ -5,6 +5,7 @@ export interface EnvVars {
   PORT: number;
   DATABASE_URL: string;
   REDIS_URL: string;
+  DASHBOARD_ORIGIN: string;
   RIOT_API_KEY?: string;
   DISCORD_TOKEN?: string;
   DISCORD_GUILD_ID?: string;
@@ -20,6 +21,7 @@ export const envValidationSchema = Joi.object<EnvVars, true>({
   REDIS_URL: Joi.string()
     .uri({ scheme: ['redis', 'rediss'] })
     .required(),
+  DASHBOARD_ORIGIN: Joi.string().uri().default('http://localhost:3001'),
   // Opcionais na Fase 1A; tornam-se obrigatórios nos planos 1B/1C.
   RIOT_API_KEY: Joi.string().allow('').optional(),
   DISCORD_TOKEN: Joi.string().allow('').optional(),
