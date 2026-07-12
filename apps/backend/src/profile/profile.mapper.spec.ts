@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Prisma } from '@prisma/client';
 import { toMatchHistoryEntry } from './profile.mapper';
 import type { MatchHistoryEntry } from './profile.types';
@@ -21,19 +20,19 @@ describe('toMatchHistoryEntry', () => {
         gameCreation: new Date('2026-07-11T12:00:00Z'),
         participants: [
           // Team 100 (same as row)
-          { teamId: 100, kills: 10, matchId: 'match123', riotId: '1' } as any,
-          { teamId: 100, kills: 5, matchId: 'match123', riotId: '2' } as any, // <- this will be the row
-          { teamId: 100, kills: 3, matchId: 'match123', riotId: '3' } as any,
-          { teamId: 100, kills: 8, matchId: 'match123', riotId: '4' } as any,
-          { teamId: 100, kills: 2, matchId: 'match123', riotId: '5' } as any,
+          { teamId: 100, kills: 10, matchId: 'match123', riotId: '1' },
+          { teamId: 100, kills: 5, matchId: 'match123', riotId: '2' }, // <- this will be the row
+          { teamId: 100, kills: 3, matchId: 'match123', riotId: '3' },
+          { teamId: 100, kills: 8, matchId: 'match123', riotId: '4' },
+          { teamId: 100, kills: 2, matchId: 'match123', riotId: '5' },
           // Team 200 (opponent)
-          { teamId: 200, kills: 15, matchId: 'match123', riotId: '6' } as any,
-          { teamId: 200, kills: 7, matchId: 'match123', riotId: '7' } as any,
-          { teamId: 200, kills: 4, matchId: 'match123', riotId: '8' } as any,
-          { teamId: 200, kills: 9, matchId: 'match123', riotId: '9' } as any,
-          { teamId: 200, kills: 1, matchId: 'match123', riotId: '10' } as any,
-        ],
-      } as any;
+          { teamId: 200, kills: 15, matchId: 'match123', riotId: '6' },
+          { teamId: 200, kills: 7, matchId: 'match123', riotId: '7' },
+          { teamId: 200, kills: 4, matchId: 'match123', riotId: '8' },
+          { teamId: 200, kills: 9, matchId: 'match123', riotId: '9' },
+          { teamId: 200, kills: 1, matchId: 'match123', riotId: '10' },
+        ]
+      };
 
       const row = {
         matchId: 'match123',
@@ -67,19 +66,19 @@ describe('toMatchHistoryEntry', () => {
         gameCreation: new Date('2026-07-11T13:00:00Z'),
         participants: [
           // Team 100
-          { teamId: 100, kills: 4, matchId: 'match456', riotId: '1' } as any,
-          { teamId: 100, kills: 6, matchId: 'match456', riotId: '2' } as any,
-          { teamId: 100, kills: 2, matchId: 'match456', riotId: '3' } as any,
-          { teamId: 100, kills: 8, matchId: 'match456', riotId: '4' } as any,
-          { teamId: 100, kills: 1, matchId: 'match456', riotId: '5' } as any,
+          { teamId: 100, kills: 4, matchId: 'match456', riotId: '1' },
+          { teamId: 100, kills: 6, matchId: 'match456', riotId: '2' },
+          { teamId: 100, kills: 2, matchId: 'match456', riotId: '3' },
+          { teamId: 100, kills: 8, matchId: 'match456', riotId: '4' },
+          { teamId: 100, kills: 1, matchId: 'match456', riotId: '5' },
           // Team 200
-          { teamId: 200, kills: 12, matchId: 'match456', riotId: '6' } as any,
-          { teamId: 200, kills: 9, matchId: 'match456', riotId: '7' } as any, // <- this will be the row
-          { teamId: 200, kills: 5, matchId: 'match456', riotId: '8' } as any,
-          { teamId: 200, kills: 7, matchId: 'match456', riotId: '9' } as any,
-          { teamId: 200, kills: 3, matchId: 'match456', riotId: '10' } as any,
-        ],
-      } as any;
+          { teamId: 200, kills: 12, matchId: 'match456', riotId: '6' },
+          { teamId: 200, kills: 9, matchId: 'match456', riotId: '7' }, // <- this will be the row
+          { teamId: 200, kills: 5, matchId: 'match456', riotId: '8' },
+          { teamId: 200, kills: 7, matchId: 'match456', riotId: '9' },
+          { teamId: 200, kills: 3, matchId: 'match456', riotId: '10' },
+        ]
+      };
 
       const row = {
         matchId: 'match456',
@@ -114,18 +113,18 @@ describe('toMatchHistoryEntry', () => {
         gameDuration: 1950,
         gameCreation,
         participants: [
-          { teamId: 100, kills: 8, matchId: 'complete-fixture-123', riotId: '1' } as any,
-          { teamId: 100, kills: 6, matchId: 'complete-fixture-123', riotId: '2' } as any, // <- row
-          { teamId: 100, kills: 5, matchId: 'complete-fixture-123', riotId: '3' } as any,
-          { teamId: 100, kills: 4, matchId: 'complete-fixture-123', riotId: '4' } as any,
-          { teamId: 100, kills: 2, matchId: 'complete-fixture-123', riotId: '5' } as any,
-          { teamId: 200, kills: 10, matchId: 'complete-fixture-123', riotId: '6' } as any,
-          { teamId: 200, kills: 7, matchId: 'complete-fixture-123', riotId: '7' } as any,
-          { teamId: 200, kills: 3, matchId: 'complete-fixture-123', riotId: '8' } as any,
-          { teamId: 200, kills: 9, matchId: 'complete-fixture-123', riotId: '9' } as any,
-          { teamId: 200, kills: 1, matchId: 'complete-fixture-123', riotId: '10' } as any,
-        ],
-      } as any;
+          { teamId: 100, kills: 8, matchId: 'complete-fixture-123', riotId: '1' },
+          { teamId: 100, kills: 6, matchId: 'complete-fixture-123', riotId: '2' }, // <- row
+          { teamId: 100, kills: 5, matchId: 'complete-fixture-123', riotId: '3' },
+          { teamId: 100, kills: 4, matchId: 'complete-fixture-123', riotId: '4' },
+          { teamId: 100, kills: 2, matchId: 'complete-fixture-123', riotId: '5' },
+          { teamId: 200, kills: 10, matchId: 'complete-fixture-123', riotId: '6' },
+          { teamId: 200, kills: 7, matchId: 'complete-fixture-123', riotId: '7' },
+          { teamId: 200, kills: 3, matchId: 'complete-fixture-123', riotId: '8' },
+          { teamId: 200, kills: 9, matchId: 'complete-fixture-123', riotId: '9' },
+          { teamId: 200, kills: 1, matchId: 'complete-fixture-123', riotId: '10' },
+        ]
+      };
 
       const row = {
         matchId: 'complete-fixture-123',
@@ -192,18 +191,18 @@ describe('toMatchHistoryEntry', () => {
         gameDuration: 1500,
         gameCreation: new Date('2026-07-11T15:00:00Z'),
         participants: [
-          { teamId: 100, kills: 5, matchId: 'aram-match', riotId: '1' } as any,
-          { teamId: 100, kills: 3, matchId: 'aram-match', riotId: '2' } as any, // <- row
-          { teamId: 100, kills: 7, matchId: 'aram-match', riotId: '3' } as any,
-          { teamId: 100, kills: 2, matchId: 'aram-match', riotId: '4' } as any,
-          { teamId: 100, kills: 4, matchId: 'aram-match', riotId: '5' } as any,
-          { teamId: 200, kills: 6, matchId: 'aram-match', riotId: '6' } as any,
-          { teamId: 200, kills: 4, matchId: 'aram-match', riotId: '7' } as any,
-          { teamId: 200, kills: 8, matchId: 'aram-match', riotId: '8' } as any,
-          { teamId: 200, kills: 2, matchId: 'aram-match', riotId: '9' } as any,
-          { teamId: 200, kills: 5, matchId: 'aram-match', riotId: '10' } as any,
-        ],
-      } as any;
+          { teamId: 100, kills: 5, matchId: 'aram-match', riotId: '1' },
+          { teamId: 100, kills: 3, matchId: 'aram-match', riotId: '2' }, // <- row
+          { teamId: 100, kills: 7, matchId: 'aram-match', riotId: '3' },
+          { teamId: 100, kills: 2, matchId: 'aram-match', riotId: '4' },
+          { teamId: 100, kills: 4, matchId: 'aram-match', riotId: '5' },
+          { teamId: 200, kills: 6, matchId: 'aram-match', riotId: '6' },
+          { teamId: 200, kills: 4, matchId: 'aram-match', riotId: '7' },
+          { teamId: 200, kills: 8, matchId: 'aram-match', riotId: '8' },
+          { teamId: 200, kills: 2, matchId: 'aram-match', riotId: '9' },
+          { teamId: 200, kills: 5, matchId: 'aram-match', riotId: '10' },
+        ]
+      };
 
       const row = {
         matchId: 'aram-match',
