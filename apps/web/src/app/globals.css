@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --color-abyss: #0A0A0F;
+  --color-panel: #111118;
+  --color-blood: #C8323C;
+  --color-blood-bright: #E63946;
+  --color-hextech-gold: #C8AA6E;
+  --color-steel: #A0A7B0;
+  --color-parchment: #F0E6D2;
+  --font-display: var(--font-cinzel);
+  --font-body: var(--font-inter);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-abyss);
+  background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(200, 170, 110, 0.08) 0%,
+    rgba(10, 10, 15, 0.95) 80%
+  );
+  color: var(--color-parchment);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--color-panel);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-hextech-gold);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #ddb900;
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-color: var(--color-hextech-gold) var(--color-panel);
+  scrollbar-width: thin;
+}
+
+/* Keyframes */
+@keyframes ember-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* Utility classes */
+.clip-hex {
+  clip-path: polygon(
+    12px 0,
+    100% 0,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    0 100%,
+    0 12px
+  );
+}
+
+/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  @keyframes ember-rise {
+    from,
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      background-position: 0 0;
+    }
+  }
+}
