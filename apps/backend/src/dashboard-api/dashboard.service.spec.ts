@@ -2617,5 +2617,78 @@ describe('DashboardService', () => {
       expect(result.coachAnalysis!.strengths).toEqual(['Bom farming', 'Otimo teamfighting']);
       expect(result.coachAnalysis!.nextSteps).toEqual(['Melhorar visao']);
     });
+
+    it('lanca NotFoundException se match nao encontrado na repository', async () => {
+      const findById = jest.fn().mockResolvedValue(null);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(),
+        makeMatchParticipantRepository(),
+        makeRankedEntryRepository(),
+        makePostGameReportService(),
+        makeMatchRepository(findById),
+        makeMatchTimelineRepository(),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      await expect(service.getMatchDetail('matchNotFound', 'acc1')).rejects.toThrow(
+        new NotFoundException('Partida não encontrada: matchNotFound'),
+      );
+    });
+
+    it('lanca NotFoundException se participante nao encontrado na partida', async () => {
+      const mockMatch = {
+        id: 'match1',
+        queueId: 420,
+        gameCreation: new Date(),
+        gameDuration: 1800,
+        gameVersion: '14.13.1234567',
+        rawData: {},
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockParticipant = {
+        id: 'part1',
+        matchId: 'match1',
+        puuid: 'puuid1',
+        riotAccountId: 'accOther',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MIDDLE',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 60000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const findById = jest.fn().mockResolvedValue(mockMatch);
+      const findByMatchId = jest.fn().mockResolvedValue([mockParticipant]);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(),
+        makeMatchParticipantRepository(undefined, findByMatchId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(),
+        makeMatchRepository(findById),
+        makeMatchTimelineRepository(),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      await expect(service.getMatchDetail('match1', 'accNotInMatch')).rejects.toThrow(
+        new NotFoundException('Participante não encontrado na partida: accNotInMatch'),
+      );
+    });
   });
 });

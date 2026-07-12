@@ -210,20 +210,21 @@ export class DashboardService {
   }
 
   async getMatchDetail(matchId: string, riotAccountId: string): Promise<DashboardMatchDetailDto> {
-    const report = await this.postGameReportService.buildReport(matchId, riotAccountId);
-
+    // Check for match existence BEFORE calling buildReport to provide clear 404
     const match = await this.matchRepository.findById(matchId);
-    // match is guaranteed non-null here because buildReport validated it
     if (!match) {
       throw new NotFoundException(`Partida não encontrada: ${matchId}`);
     }
 
-    // Find player's puuid and teamId
+    // Check for participant in match BEFORE calling buildReport
     const participants = await this.matchParticipantRepository.findByMatchId(matchId);
     const playerParticipant = participants.find((p) => p.riotAccountId === riotAccountId);
     if (!playerParticipant) {
-      throw new NotFoundException(`Participante não encontrado: ${riotAccountId} em ${matchId}`);
+      throw new NotFoundException(`Participante não encontrado na partida: ${riotAccountId}`);
     }
+
+    // Now build report with guaranteed valid match and participant
+    const report = await this.postGameReportService.buildReport(matchId, riotAccountId);
 
     const puuid = playerParticipant.puuid;
     const teamId = playerParticipant.teamId;
