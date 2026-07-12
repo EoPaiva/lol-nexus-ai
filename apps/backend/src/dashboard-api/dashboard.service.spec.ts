@@ -486,7 +486,7 @@ describe('DashboardService', () => {
       expect(result.performance!.trend.classification).not.toBe('dados_insuficientes');
     });
 
-    it('prova ordem cronologica: scores crescentes no tempo devem dar delta positivo', async () => {
+    it('prova que delta positivo = melhoria na ultima partida', async () => {
       const mockAccount: RiotAccount = {
         id: 'acc7',
         userId: 'user7',
@@ -732,7 +732,7 @@ describe('DashboardService', () => {
       const result = await service.getSummary('acc7');
 
       expect(result.performance).not.toBeNull();
-      expect(result.performance!.trend.delta).toBeGreaterThanOrEqual(0);
+      expect(result.performance!.trend.delta).toBeGreaterThan(0);
     });
 
     it('falha do buildReport nao quebra summary, retorna lastMatch null + logger.warn', async () => {
@@ -863,10 +863,22 @@ describe('DashboardService', () => {
       const result = await service.getSummary('acc9');
 
       expect(result.ranked).toHaveLength(2);
-      expect(result.ranked[0].queueType).toBe('RANKED_SOLO_5x5');
-      expect(result.ranked[0].tier).toBe('GOLD');
-      expect(result.ranked[1].queueType).toBe('RANKED_FLEX_SR');
-      expect(result.ranked[1].tier).toBe('SILVER');
+      expect(result.ranked[0]).toEqual({
+        queueType: 'RANKED_SOLO_5x5',
+        tier: 'GOLD',
+        rank: 'II',
+        leaguePoints: 50,
+        wins: 100,
+        losses: 80,
+      });
+      expect(result.ranked[1]).toEqual({
+        queueType: 'RANKED_FLEX_SR',
+        tier: 'SILVER',
+        rank: 'I',
+        leaguePoints: 75,
+        wins: 50,
+        losses: 40,
+      });
     });
   });
 });

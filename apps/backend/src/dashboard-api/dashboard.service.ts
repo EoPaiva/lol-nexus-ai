@@ -43,9 +43,9 @@ export class DashboardService {
           const identity = extractRiotIdentity(row.match, row.puuid);
           profileIconUrl = identity.profileIconUrl;
         }
-      } catch {
+      } catch (error) {
         // Per brief: extraction failure → null, never breaks the list
-        this.logger.warn(`Failed to extract profile icon for account ${account.id}`, 'DashboardService.getAccounts');
+        this.logger.warn('Falha ao extrair ícone de perfil da conta', 'DashboardService', { riotAccountId: account.id, error: error instanceof Error ? error.message : String(error) });
       }
 
       accountDtos.push({
@@ -63,7 +63,7 @@ export class DashboardService {
   async getSummary(riotAccountId: string): Promise<DashboardSummaryDto> {
     const account = await this.riotAccountRepository.findActiveById(riotAccountId);
     if (!account) {
-      throw new NotFoundException(`Account not found: ${riotAccountId}`);
+      throw new NotFoundException(`Conta Riot não encontrada: ${riotAccountId}`);
     }
 
     const historyRows = await this.matchParticipantRepository.findHistoryByRiotAccountId(riotAccountId, 200);
@@ -93,9 +93,9 @@ export class DashboardService {
         lastMatch = await this.postGameReportService.buildReport(historyRows[0].matchId, riotAccountId);
       } catch (error) {
         this.logger.warn(
-          `Failed to build report for latest match of account ${riotAccountId}`,
-          'DashboardService.getSummary',
-          { error: String(error) },
+          'Falha ao gerar relatório da última partida',
+          'DashboardService',
+          { riotAccountId, error: error instanceof Error ? error.message : String(error) },
         );
       }
     }
