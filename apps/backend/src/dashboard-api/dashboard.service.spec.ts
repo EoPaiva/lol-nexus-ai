@@ -534,6 +534,258 @@ describe('DashboardService', () => {
       expect(result.performance!.trend.classification).not.toBe('dados_insuficientes');
     });
 
+    it('prova que delta positivo = melhoria na ultima partida', async () => {
+      const mockAccount: RiotAccount = {
+        id: 'acc7',
+        userId: 'user7',
+        puuid: 'puuid7',
+        gameName: 'PlayerSeven',
+        tagLine: 'NA1',
+        region: 'NA1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const historyRows = [
+        {
+          id: 'part5',
+          matchId: 'match5',
+          puuid: 'puuid7',
+          riotAccountId: 'acc7',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MIDDLE',
+          win: true,
+          kills: 10,
+          deaths: 1,
+          assists: 15,
+          cs: 400,
+          goldEarned: 20000,
+          visionScore: 30,
+          totalDamageToChampions: 80000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          match: {
+            id: 'match5',
+            queueId: 420,
+            gameCreation: new Date('2024-01-06'),
+            gameDuration: 1800,
+            gameVersion: '14.13.1234567',
+            rawData: {},
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+            participants: [],
+          },
+        },
+        {
+          id: 'part4',
+          matchId: 'match4',
+          puuid: 'puuid7',
+          riotAccountId: 'acc7',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MIDDLE',
+          win: true,
+          kills: 9,
+          deaths: 2,
+          assists: 14,
+          cs: 390,
+          goldEarned: 19500,
+          visionScore: 28,
+          totalDamageToChampions: 78000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          match: {
+            id: 'match4',
+            queueId: 420,
+            gameCreation: new Date('2024-01-05'),
+            gameDuration: 1800,
+            gameVersion: '14.13.1234567',
+            rawData: {},
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+            participants: [],
+          },
+        },
+        {
+          id: 'part3',
+          matchId: 'match3',
+          puuid: 'puuid7',
+          riotAccountId: 'acc7',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MIDDLE',
+          win: true,
+          kills: 8,
+          deaths: 3,
+          assists: 13,
+          cs: 380,
+          goldEarned: 19000,
+          visionScore: 26,
+          totalDamageToChampions: 76000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          match: {
+            id: 'match3',
+            queueId: 420,
+            gameCreation: new Date('2024-01-04'),
+            gameDuration: 1800,
+            gameVersion: '14.13.1234567',
+            rawData: {},
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+            participants: [],
+          },
+        },
+        {
+          id: 'part2',
+          matchId: 'match2',
+          puuid: 'puuid7',
+          riotAccountId: 'acc7',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MIDDLE',
+          win: false,
+          kills: 2,
+          deaths: 6,
+          assists: 3,
+          cs: 150,
+          goldEarned: 8000,
+          visionScore: 10,
+          totalDamageToChampions: 30000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          match: {
+            id: 'match2',
+            queueId: 420,
+            gameCreation: new Date('2024-01-03'),
+            gameDuration: 1800,
+            gameVersion: '14.13.1234567',
+            rawData: {},
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+            participants: [],
+          },
+        },
+        {
+          id: 'part1',
+          matchId: 'match1',
+          puuid: 'puuid7',
+          riotAccountId: 'acc7',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MIDDLE',
+          win: false,
+          kills: 1,
+          deaths: 7,
+          assists: 2,
+          cs: 140,
+          goldEarned: 7500,
+          visionScore: 9,
+          totalDamageToChampions: 28000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          match: {
+            id: 'match1',
+            queueId: 420,
+            gameCreation: new Date('2024-01-02'),
+            gameDuration: 1800,
+            gameVersion: '14.13.1234567',
+            rawData: {},
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+            participants: [],
+          },
+        },
+        {
+          id: 'part0',
+          matchId: 'match0',
+          puuid: 'puuid7',
+          riotAccountId: 'acc7',
+          championId: 1,
+          championName: 'Annie',
+          teamId: 100,
+          lane: 'MIDDLE',
+          win: false,
+          kills: 0,
+          deaths: 8,
+          assists: 1,
+          cs: 130,
+          goldEarned: 7000,
+          visionScore: 8,
+          totalDamageToChampions: 25000,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          match: {
+            id: 'match0',
+            queueId: 420,
+            gameCreation: new Date('2024-01-01'),
+            gameDuration: 1800,
+            gameVersion: '14.13.1234567',
+            rawData: {},
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            deletedAt: null,
+            participants: [],
+          },
+        },
+      ];
+
+      const findActiveById = jest.fn().mockResolvedValue(mockAccount);
+      const findHistoryByRiotAccountId = jest.fn().mockResolvedValue(historyRows);
+      const findByRiotAccountId = jest.fn().mockResolvedValue([]);
+      const buildReport = jest.fn().mockResolvedValue({
+        matchId: 'match5',
+        win: true,
+        championName: 'Annie',
+        summonerName: 'PlayerSeven#NA1',
+        profileIconUrl: 'http://example.com/icon.png',
+        kills: 10,
+        deaths: 1,
+        assists: 15,
+        kda: 12.5,
+        csPerMin: 13.33,
+        goldPerMin: 667,
+        visionScore: 30,
+        killParticipation: 1.0,
+        largestKillingSpree: 10,
+        comparison: null,
+      });
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(undefined, findActiveById),
+        makeMatchParticipantRepository(findHistoryByRiotAccountId),
+        makeRankedEntryRepository(findByRiotAccountId),
+        makePostGameReportService(buildReport),
+        makeMatchRepository(),
+        makeMatchTimelineRepository(),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      const result = await service.getSummary('acc7');
+
+      expect(result.performance).not.toBeNull();
+      expect(result.performance!.trend.delta).toBeGreaterThan(0);
+    });
+
     it('falha do buildReport nao quebra summary, retorna lastMatch null + logger.warn', async () => {
       const mockAccount: RiotAccount = {
         id: 'acc8',
@@ -1225,6 +1477,161 @@ describe('DashboardService', () => {
       expect(result.page).toBe(5);
       expect(result.pageSize).toBe(10);
     });
+
+    it('combina filtros queueId + result + champion simultaneamente', async () => {
+      const mockAccount: RiotAccount = {
+        id: 'acc7',
+        userId: 'user7',
+        puuid: 'puuid7',
+        gameName: 'Player',
+        tagLine: 'NA1',
+        region: 'NA1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const buildRow = (
+        matchId: string,
+        queueId: number,
+        win: boolean,
+        championName: string,
+      ) => ({
+        id: `part-${matchId}`,
+        matchId,
+        puuid: 'puuid7',
+        riotAccountId: 'acc7',
+        championId: 1,
+        championName,
+        teamId: 100,
+        lane: 'MIDDLE',
+        win,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 60000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        match: {
+          id: matchId,
+          queueId,
+          gameCreation: new Date(),
+          gameDuration: 1800,
+          gameVersion: '14.13.1234567',
+          rawData: {},
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          participants: [],
+        },
+      });
+
+      const historyRows = [
+        buildRow('match1', 420, true, 'Annie'), // satisfaz todos os filtros
+        buildRow('match2', 420, true, 'Morgana'), // falha champion
+        buildRow('match3', 420, false, 'Annie'), // falha result
+        buildRow('match4', 430, true, 'Annie'), // falha queueId
+      ];
+
+      const findActiveById = jest.fn().mockResolvedValue(mockAccount);
+      const findHistoryByRiotAccountId = jest.fn().mockResolvedValue(historyRows);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(undefined, findActiveById),
+        makeMatchParticipantRepository(findHistoryByRiotAccountId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(),
+        makeMatchRepository(),
+        makeMatchTimelineRepository(),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      const result = await service.getMatches('acc7', {
+        queueId: 420,
+        result: 'win',
+        champion: 'ann',
+        page: 1,
+        pageSize: 10,
+      });
+
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].matchId).toBe('match1');
+      expect(result.total).toBe(1);
+    });
+
+    it('pageSize eh respeitado quando ha mais itens filtrados do que o tamanho da pagina', async () => {
+      const mockAccount: RiotAccount = {
+        id: 'acc8',
+        userId: 'user8',
+        puuid: 'puuid8',
+        gameName: 'Player',
+        tagLine: 'NA1',
+        region: 'NA1',
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const historyRows = Array.from({ length: 5 }, (_, i) => ({
+        id: `partPS${i}`,
+        matchId: `matchPS${i}`,
+        puuid: 'puuid8',
+        riotAccountId: 'acc8',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MIDDLE',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 60000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        match: {
+          id: `matchPS${i}`,
+          queueId: 420,
+          gameCreation: new Date(),
+          gameDuration: 1800,
+          gameVersion: '14.13.1234567',
+          rawData: {},
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+          participants: [],
+        },
+      }));
+
+      const findActiveById = jest.fn().mockResolvedValue(mockAccount);
+      const findHistoryByRiotAccountId = jest.fn().mockResolvedValue(historyRows);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(undefined, findActiveById),
+        makeMatchParticipantRepository(findHistoryByRiotAccountId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(),
+        makeMatchRepository(),
+        makeMatchTimelineRepository(),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      const result = await service.getMatches('acc8', { champion: 'ann', page: 1, pageSize: 2 });
+
+      expect(result.items).toHaveLength(2);
+      expect(result.total).toBe(5);
+      expect(result.page).toBe(1);
+      expect(result.pageSize).toBe(2);
+    });
   });
 
   describe('getMatchDetail', () => {
@@ -1322,6 +1729,632 @@ describe('DashboardService', () => {
       expect(result.gameCreation).toBe('2024-01-15T10:30:00.000Z');
       expect(result.gameDurationSeconds).toBe(1800);
       expect(result.queueLabel).toBe('Ranked Solo/Duo');
+    });
+
+    it('retorna timeline completa (goldCurve, csCurve, damageDistribution, teamfights, objectives com soul true)', async () => {
+      const puuids = Array.from({ length: 10 }, (_, i) => `PUUID_${i + 1}`);
+      const playerPuuid = puuids[0]; // index 0 -> participantId 1
+
+      const makeParticipantFrame = (participantId: number) => ({ participantId });
+
+      const rawMatch = {
+        metadata: { matchId: 'matchTL1', participants: puuids },
+        info: {
+          participants: [
+            {
+              puuid: playerPuuid,
+              teamId: 100,
+              physicalDamageDealtToChampions: 6000,
+              magicDamageDealtToChampions: 3000,
+              trueDamageDealtToChampions: 1000,
+              totalDamageDealtToChampions: 10000,
+            },
+            { puuid: 'PUUID_2', teamId: 100 },
+            { puuid: 'PUUID_3', teamId: 100 },
+            { puuid: 'PUUID_4', teamId: 100 },
+            { puuid: 'PUUID_5', teamId: 100 },
+            { puuid: 'PUUID_6', teamId: 200 },
+            { puuid: 'PUUID_7', teamId: 200 },
+            { puuid: 'PUUID_8', teamId: 200 },
+            { puuid: 'PUUID_9', teamId: 200 },
+            { puuid: 'PUUID_10', teamId: 200 },
+          ],
+          teams: [
+            {
+              teamId: 100,
+              win: true,
+              objectives: {
+                dragon: { kills: 4 },
+                baron: { kills: 1 },
+                riftHerald: { kills: 2 },
+                tower: { kills: 5 },
+                inhibitor: { kills: 1 },
+              },
+            },
+            {
+              teamId: 200,
+              win: false,
+              objectives: {
+                dragon: { kills: 1 },
+                baron: { kills: 0 },
+                riftHerald: { kills: 0 },
+                tower: { kills: 2 },
+                inhibitor: { kills: 0 },
+              },
+            },
+          ],
+        },
+      };
+
+      const rawTimeline = {
+        metadata: { matchId: 'matchTL1', participants: puuids },
+        info: {
+          frameInterval: 60000,
+          frames: [
+            {
+              timestamp: 0,
+              participantFrames: {
+                '1': {
+                  participantId: 1,
+                  totalGold: 500,
+                  currentGold: 500,
+                  level: 1,
+                  xp: 200,
+                  minionsKilled: 10,
+                  jungleMinionsKilled: 0,
+                  position: { x: 100, y: 100 },
+                },
+                '2': makeParticipantFrame(2),
+                '3': makeParticipantFrame(3),
+                '4': makeParticipantFrame(4),
+                '5': makeParticipantFrame(5),
+                '6': makeParticipantFrame(6),
+                '7': makeParticipantFrame(7),
+                '8': makeParticipantFrame(8),
+                '9': makeParticipantFrame(9),
+                '10': makeParticipantFrame(10),
+              },
+              events: [],
+            },
+            {
+              timestamp: 600000,
+              participantFrames: {
+                '1': {
+                  participantId: 1,
+                  totalGold: 3000,
+                  currentGold: 1000,
+                  level: 6,
+                  xp: 1500,
+                  minionsKilled: 50,
+                  jungleMinionsKilled: 5,
+                  position: { x: 5000, y: 5000 },
+                },
+                '2': makeParticipantFrame(2),
+                '3': makeParticipantFrame(3),
+                '4': makeParticipantFrame(4),
+                '5': makeParticipantFrame(5),
+                '6': makeParticipantFrame(6),
+                '7': makeParticipantFrame(7),
+                '8': makeParticipantFrame(8),
+                '9': makeParticipantFrame(9),
+                '10': makeParticipantFrame(10),
+              },
+              events: [
+                {
+                  type: 'CHAMPION_KILL',
+                  timestamp: 601000,
+                  killerId: 1,
+                  victimId: 6,
+                  assistingParticipantIds: [2, 3],
+                  position: { x: 5000, y: 5000 },
+                },
+                {
+                  type: 'CHAMPION_KILL',
+                  timestamp: 603000,
+                  killerId: 6,
+                  victimId: 2,
+                  assistingParticipantIds: [7],
+                  position: { x: 5100, y: 5100 },
+                },
+                {
+                  type: 'CHAMPION_KILL',
+                  timestamp: 606000,
+                  killerId: 3,
+                  victimId: 7,
+                  assistingParticipantIds: [1],
+                  position: { x: 5200, y: 5200 },
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const mockReport: PostGameReportDto = {
+        matchId: 'matchTL1',
+        win: true,
+        championName: 'Annie',
+        summonerName: 'Player#NA1',
+        profileIconUrl: 'http://example.com/icon.png',
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        kda: 7.5,
+        csPerMin: 10,
+        goldPerMin: 500,
+        visionScore: 20,
+        killParticipation: 0.8,
+        largestKillingSpree: 5,
+        comparison: null,
+      };
+
+      const mockMatch = {
+        id: 'matchTL1',
+        queueId: 420,
+        gameCreation: new Date('2024-02-01T00:00:00Z'),
+        gameDuration: 1800,
+        gameVersion: '14.13.1234567',
+        rawData: rawMatch,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockParticipant = {
+        id: 'partTL1',
+        matchId: 'matchTL1',
+        puuid: playerPuuid,
+        riotAccountId: 'accTL1',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MIDDLE',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 10000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockTimelineRow = {
+        id: 'tlTL1',
+        matchId: 'matchTL1',
+        rawData: rawTimeline,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const buildReport = jest.fn().mockResolvedValue(mockReport);
+      const findById = jest.fn().mockResolvedValue(mockMatch);
+      const findByMatchId = jest.fn().mockResolvedValue([mockParticipant]);
+      const findMatchTimelineId = jest.fn().mockResolvedValue(mockTimelineRow);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(),
+        makeMatchParticipantRepository(undefined, findByMatchId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(buildReport),
+        makeMatchRepository(findById),
+        makeMatchTimelineRepository(findMatchTimelineId),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      const result = await service.getMatchDetail('matchTL1', 'accTL1');
+
+      expect(result.timeline).not.toBeNull();
+
+      expect(result.timeline!.goldCurve).toEqual([
+        { timestamp: 0, totalGold: 500, xp: 200, level: 1 },
+        { timestamp: 600000, totalGold: 3000, xp: 1500, level: 6 },
+      ]);
+
+      expect(result.timeline!.csCurve).toEqual([
+        { timestamp: 0, cs: 10 },
+        { timestamp: 600000, cs: 55 },
+      ]);
+
+      expect(result.timeline!.damageDistribution).toEqual({
+        physical: 0.6,
+        magic: 0.3,
+        true: 0.1,
+      });
+
+      expect(result.timeline!.teamfights).toHaveLength(1);
+      expect(result.timeline!.teamfights[0]).toEqual({
+        startTimestamp: 601000,
+        endTimestamp: 606000,
+        kills: 3,
+        participated: true,
+        killsByTeam: { 100: 2, 200: 1 },
+      });
+
+      expect(result.timeline!.objectives).toEqual({
+        dragons: 4,
+        barons: 1,
+        heralds: 2,
+        towers: 5,
+        inhibitors: 1,
+        soul: true,
+      });
+    });
+
+    it('retorna objectives.soul false quando dragonKills < 4', async () => {
+      const puuids = Array.from({ length: 10 }, (_, i) => `PUUID_${i + 1}`);
+      const playerPuuid = puuids[0];
+
+      const makeParticipantFrame = (participantId: number) => ({ participantId });
+
+      const rawMatch = {
+        metadata: { matchId: 'matchTL2', participants: puuids },
+        info: {
+          participants: [
+            {
+              puuid: playerPuuid,
+              teamId: 100,
+              physicalDamageDealtToChampions: 6000,
+              magicDamageDealtToChampions: 3000,
+              trueDamageDealtToChampions: 1000,
+              totalDamageDealtToChampions: 10000,
+            },
+            { puuid: 'PUUID_2', teamId: 100 },
+            { puuid: 'PUUID_3', teamId: 100 },
+            { puuid: 'PUUID_4', teamId: 100 },
+            { puuid: 'PUUID_5', teamId: 100 },
+            { puuid: 'PUUID_6', teamId: 200 },
+            { puuid: 'PUUID_7', teamId: 200 },
+            { puuid: 'PUUID_8', teamId: 200 },
+            { puuid: 'PUUID_9', teamId: 200 },
+            { puuid: 'PUUID_10', teamId: 200 },
+          ],
+          teams: [
+            {
+              teamId: 100,
+              win: true,
+              objectives: {
+                dragon: { kills: 2 },
+                baron: { kills: 1 },
+                riftHerald: { kills: 2 },
+                tower: { kills: 5 },
+                inhibitor: { kills: 1 },
+              },
+            },
+            {
+              teamId: 200,
+              win: false,
+              objectives: {
+                dragon: { kills: 1 },
+                baron: { kills: 0 },
+                riftHerald: { kills: 0 },
+                tower: { kills: 2 },
+                inhibitor: { kills: 0 },
+              },
+            },
+          ],
+        },
+      };
+
+      const rawTimeline = {
+        metadata: { matchId: 'matchTL2', participants: puuids },
+        info: {
+          frameInterval: 60000,
+          frames: [
+            {
+              timestamp: 0,
+              participantFrames: {
+                '1': { participantId: 1, totalGold: 500, xp: 200, level: 1, minionsKilled: 10, jungleMinionsKilled: 0 },
+                '2': makeParticipantFrame(2),
+                '3': makeParticipantFrame(3),
+                '4': makeParticipantFrame(4),
+                '5': makeParticipantFrame(5),
+                '6': makeParticipantFrame(6),
+                '7': makeParticipantFrame(7),
+                '8': makeParticipantFrame(8),
+                '9': makeParticipantFrame(9),
+                '10': makeParticipantFrame(10),
+              },
+              events: [],
+            },
+            {
+              timestamp: 600000,
+              participantFrames: {
+                '1': { participantId: 1, totalGold: 3000, xp: 1500, level: 6, minionsKilled: 50, jungleMinionsKilled: 5 },
+                '2': makeParticipantFrame(2),
+                '3': makeParticipantFrame(3),
+                '4': makeParticipantFrame(4),
+                '5': makeParticipantFrame(5),
+                '6': makeParticipantFrame(6),
+                '7': makeParticipantFrame(7),
+                '8': makeParticipantFrame(8),
+                '9': makeParticipantFrame(9),
+                '10': makeParticipantFrame(10),
+              },
+              events: [
+                {
+                  type: 'CHAMPION_KILL',
+                  timestamp: 601000,
+                  killerId: 1,
+                  victimId: 6,
+                  assistingParticipantIds: [2, 3],
+                  position: { x: 5000, y: 5000 },
+                },
+                {
+                  type: 'CHAMPION_KILL',
+                  timestamp: 603000,
+                  killerId: 6,
+                  victimId: 2,
+                  assistingParticipantIds: [7],
+                  position: { x: 5100, y: 5100 },
+                },
+                {
+                  type: 'CHAMPION_KILL',
+                  timestamp: 606000,
+                  killerId: 3,
+                  victimId: 7,
+                  assistingParticipantIds: [1],
+                  position: { x: 5200, y: 5200 },
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      const mockReport: PostGameReportDto = {
+        matchId: 'matchTL2',
+        win: true,
+        championName: 'Annie',
+        summonerName: 'Player#NA1',
+        profileIconUrl: 'http://example.com/icon.png',
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        kda: 7.5,
+        csPerMin: 10,
+        goldPerMin: 500,
+        visionScore: 20,
+        killParticipation: 0.8,
+        largestKillingSpree: 5,
+        comparison: null,
+      };
+
+      const mockMatch = {
+        id: 'matchTL2',
+        queueId: 420,
+        gameCreation: new Date('2024-02-02T00:00:00Z'),
+        gameDuration: 1800,
+        gameVersion: '14.13.1234567',
+        rawData: rawMatch,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockParticipant = {
+        id: 'partTL2',
+        matchId: 'matchTL2',
+        puuid: playerPuuid,
+        riotAccountId: 'accTL2',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MIDDLE',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 10000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockTimelineRow = {
+        id: 'tlTL2',
+        matchId: 'matchTL2',
+        rawData: rawTimeline,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const buildReport = jest.fn().mockResolvedValue(mockReport);
+      const findById = jest.fn().mockResolvedValue(mockMatch);
+      const findByMatchId = jest.fn().mockResolvedValue([mockParticipant]);
+      const findMatchTimelineId = jest.fn().mockResolvedValue(mockTimelineRow);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(),
+        makeMatchParticipantRepository(undefined, findByMatchId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(buildReport),
+        makeMatchRepository(findById),
+        makeMatchTimelineRepository(findMatchTimelineId),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      const result = await service.getMatchDetail('matchTL2', 'accTL2');
+
+      expect(result.timeline).not.toBeNull();
+      expect(result.timeline!.objectives).toEqual({
+        dragons: 2,
+        barons: 1,
+        heralds: 2,
+        towers: 5,
+        inhibitors: 1,
+        soul: false,
+      });
+    });
+
+    it('timeline com rawData corrompido retorna timeline null sem lancar, e loga warn', async () => {
+      const mockReport: PostGameReportDto = {
+        matchId: 'matchCorrupt',
+        win: true,
+        championName: 'Annie',
+        summonerName: 'Player#NA1',
+        profileIconUrl: 'http://example.com/icon.png',
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        kda: 7.5,
+        csPerMin: 10,
+        goldPerMin: 500,
+        visionScore: 20,
+        killParticipation: 0.8,
+        largestKillingSpree: 5,
+        comparison: null,
+      };
+
+      const mockMatch = {
+        id: 'matchCorrupt',
+        queueId: 420,
+        gameCreation: new Date(),
+        gameDuration: 1800,
+        gameVersion: '14.13.1234567',
+        rawData: {},
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockParticipant = {
+        id: 'partCorrupt',
+        matchId: 'matchCorrupt',
+        puuid: 'puuidCorrupt',
+        riotAccountId: 'accCorrupt',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MIDDLE',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 60000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const corruptedTimelineRow = {
+        id: 'tlCorrupt',
+        matchId: 'matchCorrupt',
+        rawData: { info: null },
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const buildReport = jest.fn().mockResolvedValue(mockReport);
+      const findById = jest.fn().mockResolvedValue(mockMatch);
+      const findByMatchId = jest.fn().mockResolvedValue([mockParticipant]);
+      const findMatchTimelineId = jest.fn().mockResolvedValue(corruptedTimelineRow);
+      const warn = jest.fn();
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(),
+        makeMatchParticipantRepository(undefined, findByMatchId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(buildReport),
+        makeMatchRepository(findById),
+        makeMatchTimelineRepository(findMatchTimelineId),
+        makeCoachAdviceRepository(),
+        makeLoggerService(warn),
+      );
+
+      const result = await service.getMatchDetail('matchCorrupt', 'accCorrupt');
+
+      expect(result.timeline).toBeNull();
+      expect(warn).toHaveBeenCalled();
+    });
+
+    it('retorna campos raiz (gameCreation, gameDurationSeconds, queueLabel) refletindo os dados da partida', async () => {
+      const mockReport: PostGameReportDto = {
+        matchId: 'matchRoot',
+        win: true,
+        championName: 'Annie',
+        summonerName: 'Player#NA1',
+        profileIconUrl: 'http://example.com/icon.png',
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        kda: 7.5,
+        csPerMin: 10,
+        goldPerMin: 500,
+        visionScore: 20,
+        killParticipation: 0.8,
+        largestKillingSpree: 5,
+        comparison: null,
+      };
+
+      const gameCreationDate = new Date('2024-03-10T08:15:30.000Z');
+
+      const mockMatch = {
+        id: 'matchRoot',
+        queueId: 440,
+        gameCreation: gameCreationDate,
+        gameDuration: 2100,
+        gameVersion: '14.13.1234567',
+        rawData: {},
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const mockParticipant = {
+        id: 'partRoot',
+        matchId: 'matchRoot',
+        puuid: 'puuidRoot',
+        riotAccountId: 'accRoot',
+        championId: 1,
+        championName: 'Annie',
+        teamId: 100,
+        lane: 'MIDDLE',
+        win: true,
+        kills: 5,
+        deaths: 2,
+        assists: 10,
+        cs: 300,
+        goldEarned: 15000,
+        visionScore: 20,
+        totalDamageToChampions: 60000,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+      };
+
+      const buildReport = jest.fn().mockResolvedValue(mockReport);
+      const findById = jest.fn().mockResolvedValue(mockMatch);
+      const findByMatchId = jest.fn().mockResolvedValue([mockParticipant]);
+      const findMatchTimelineId = jest.fn().mockResolvedValue(null);
+
+      const service = new DashboardService(
+        makeRiotAccountRepository(),
+        makeMatchParticipantRepository(undefined, findByMatchId),
+        makeRankedEntryRepository(),
+        makePostGameReportService(buildReport),
+        makeMatchRepository(findById),
+        makeMatchTimelineRepository(findMatchTimelineId),
+        makeCoachAdviceRepository(),
+        makeLoggerService(),
+      );
+
+      const result = await service.getMatchDetail('matchRoot', 'accRoot');
+
+      expect(result.gameCreation).toBe(gameCreationDate.toISOString());
+      expect(result.gameDurationSeconds).toBe(2100);
+      expect(result.queueLabel).toBe('Ranked Flex');
     });
 
     it('retorna coachAnalysis null se CoachAdvice nao existe', async () => {
