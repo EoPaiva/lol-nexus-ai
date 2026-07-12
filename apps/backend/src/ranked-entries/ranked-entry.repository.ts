@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { RankedEntry } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -33,5 +34,11 @@ export class RankedEntryRepository {
         });
       }),
     ).then(() => undefined);
+  }
+
+  findByRiotAccountId(riotAccountId: string): Promise<RankedEntry[]> {
+    return this.prisma.rankedEntry.findMany({
+      where: { riotAccountId, deletedAt: null },
+    });
   }
 }

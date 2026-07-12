@@ -17,7 +17,7 @@ interface RiotIdentity {
   largestKillingSpree: number;
 }
 
-function extractRiotIdentity(match: Match, puuid: string): RiotIdentity {
+export function extractRiotIdentity(match: Match, puuid: string): RiotIdentity {
   const rawMatch = match.rawData as unknown as { info: { participants: Array<Record<string, unknown>> } };
   const participant = rawMatch.info.participants.find((p) => p.puuid === puuid);
   if (!participant) {

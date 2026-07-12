@@ -2,9 +2,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { RankedEntryRepository } from './ranked-entry.repository';
 
 describe('RankedEntryRepository', () => {
-  const makePrisma = (overrides: { upsert?: jest.Mock; $transaction?: jest.Mock }): PrismaService =>
+  const makePrisma = (overrides: {
+    upsert?: jest.Mock;
+    findMany?: jest.Mock;
+    $transaction?: jest.Mock;
+  }): PrismaService =>
     ({
-      rankedEntry: { upsert: jest.fn(), ...overrides },
+      rankedEntry: { upsert: jest.fn(), findMany: jest.fn(), ...overrides },
       $transaction: overrides.$transaction ?? jest.fn(),
     }) as unknown as PrismaService;
 
@@ -99,6 +103,87 @@ describe('RankedEntryRepository', () => {
       ]);
 
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('findByRiotAccountId', () => {
+    it('retorna array vazio se conta nao tem ranked entries ativas', async () => {
+      const findMany = jest.fn().mockResolvedValue([]);
+      const repo = new RankedEntryRepository(makePrisma({ findMany }));
+
+      const result = await repo.findByRiotAccountId('acc123');
+
+      expect(findMany).toHaveBeenCalledWith({
+        where: { riotAccountId: 'acc123', deletedAt: null },
+      });
+      expect(result).toEqual([]);
+    });
+
+    it('retorna ranked entries ativas para conta', async () => {
+      const entries = [
+        {
+          id: 'entry1',
+          riotAccountId: 'acc123',
+          queueType: 'RANKED_SOLO_5x5',
+          tier: 'GOLD',
+          rank: 'II',
+          leaguePoints: 50,
+          wins: 100,
+          losses: 80,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+        {
+          id: 'entry2',
+          riotAccountId: 'acc123',
+          queueType: 'RANKED_FLEX_SR',
+          tier: 'SILVER',
+          rank: 'I',
+          leaguePoints: 75,
+          wins: 50,
+          losses: 40,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      ];
+      const findMany = jest.fn().mockResolvedValue(entries);
+      const repo = new RankedEntryRepository(makePrisma({ findMany }));
+
+      const result = await repo.findByRiotAccountId('acc123');
+
+      expect(findMany).toHaveBeenCalledWith({
+        where: { riotAccountId: 'acc123', deletedAt: null },
+      });
+      expect(result).toEqual(entries);
+    });
+
+    it('nao retorna entries deletadas', async () => {
+      const entries = [
+        {
+          id: 'entry1',
+          riotAccountId: 'acc123',
+          queueType: 'RANKED_SOLO_5x5',
+          tier: 'GOLD',
+          rank: 'II',
+          leaguePoints: 50,
+          wins: 100,
+          losses: 80,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          deletedAt: null,
+        },
+      ];
+      const findMany = jest.fn().mockResolvedValue(entries);
+      const repo = new RankedEntryRepository(makePrisma({ findMany }));
+
+      await repo.findByRiotAccountId('acc123');
+
+      // Verifica que a query filtra por deletedAt: null
+      expect(findMany).toHaveBeenCalledWith({
+        where: { riotAccountId: 'acc123', deletedAt: null },
+      });
     });
   });
 });
