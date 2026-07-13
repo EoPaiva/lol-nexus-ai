@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 
 import { HextechFrame } from '../hextech/hextech-frame';
 import { HextechButton } from '../hextech/hextech-button';
@@ -8,6 +8,26 @@ import { EmberParticles } from '../effects/ember-particles';
 import { KenBurnsSplash } from '../effects/ken-burns-splash';
 import { LoadingDagger } from '../effects/loading-dagger';
 import { PageTransition } from '../effects/page-transition';
+
+// PageTransition keys its motion.div by the current route (via usePathname) so
+// AnimatePresence actually animates on navigation, and HextechButton renders
+// internal links via next/link for client-side navigation. Both need Next's
+// router context mocked in tests, following the same pattern used for
+// next/navigation in account-context.spec.tsx.
+interface MockRouter {
+  push: ReturnType<typeof vi.fn>;
+}
+
+const mockUsePathname = vi.fn<() => string>(() => '/dashboard');
+
+vi.mock('next/navigation', () => ({
+  useRouter: vi.fn(
+    (): MockRouter => ({
+      push: vi.fn(),
+    })
+  ),
+  usePathname: () => mockUsePathname(),
+}));
 
 describe('HextechFrame', () => {
   it('renders its children', () => {
@@ -169,6 +189,8 @@ describe('LoadingDagger', () => {
 
 describe('PageTransition', () => {
   it('renders its children', () => {
+    mockUsePathname.mockReturnValue('/dashboard');
+
     render(
       <PageTransition>
         <p>Página protegida</p>
@@ -176,5 +198,68 @@ describe('PageTransition', () => {
     );
 
     expect(screen.getByText('Página protegida')).toBeInTheDocument();
+  });
+
+  it('keys the transition wrapper by the current pathname, so route changes remount it', async () => {
+    mockUsePathname.mockReturnValue('/dashboard');
+
+    const { rerender } = render(
+      <PageTransition>
+        <p>Conteúdo inicial</p>
+      </PageTransition>
+    );
+
+    const firstNode = screen.getByTestId('page-transition');
+    expect(firstNode).toHaveAttribute('data-testid', 'page-transition');
+
+    // Simulate a route change: usePathname now returns a different route,
+    // and the page renders different content (as a real navigation would).
+    mockUsePathname.mockReturnValue('/matches');
+
+    rerender(
+      <PageTransition>
+        <p>Conteúdo da nova rota</p>
+      </PageTransition>
+    );
+
+    // AnimatePresence (mode="wait") only animates exit/enter for a *keyed*
+    // child that actually unmounts and remounts, and it keeps the exiting
+    // node mounted until its exit animation finishes before swapping in the
+    // new one. Keying by pathname is what makes that swap happen at all on
+    // navigation; without it, AnimatePresence would just re-render the same
+    // instance in place and never animate. Waiting here for the eventual
+    // DOM-node change (and the new child's text) proves the remount fires.
+    await waitFor(
+      () => {
+        const node = screen.getByTestId('page-transition');
+        expect(node).not.toBe(firstNode);
+        expect(screen.getByText('Conteúdo da nova rota')).toBeInTheDocument();
+      },
+      { timeout: 2000 }
+    );
+
+    expect(screen.queryByText('Conteúdo inicial')).not.toBeInTheDocument();
+  });
+
+  it('reuses the same transition wrapper instance when the pathname does not change', () => {
+    mockUsePathname.mockReturnValue('/dashboard');
+
+    const { rerender } = render(
+      <PageTransition>
+        <p>Conteúdo</p>
+      </PageTransition>
+    );
+
+    const firstNode = screen.getByTestId('page-transition');
+
+    rerender(
+      <PageTransition>
+        <p>Conteúdo atualizado</p>
+      </PageTransition>
+    );
+
+    const secondNode = screen.getByTestId('page-transition');
+
+    expect(secondNode).toBe(firstNode);
   });
 });

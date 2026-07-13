@@ -1,6 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 export interface PageTransitionProps {
@@ -19,6 +20,7 @@ const DAGGER_CLIP_VISIBLE = 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)';
  * Sob `prefers-reduced-motion`, degrada para um fade simples.
  */
 export function PageTransition({ children }: PageTransitionProps): ReactElement {
+  const pathname = usePathname();
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export function PageTransition({ children }: PageTransitionProps): ReactElement 
   return (
     <AnimatePresence mode="wait">
       <motion.div
+        key={pathname}
         data-testid="page-transition"
         initial={
           reducedMotion

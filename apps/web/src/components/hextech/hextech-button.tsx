@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { ReactElement, ReactNode } from 'react';
 
 export type HextechButtonTone = 'gold' | 'blood';
@@ -21,9 +22,9 @@ const BASE_CLASS =
   'clip-hex inline-flex items-center justify-center border px-6 py-2 font-display text-sm uppercase tracking-[0.15em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent';
 
 /**
- * Botão de ação padrão do dashboard. Renderiza um link (`<a>`) quando `href`
- * é informado, ou um `<button>` caso contrário. Nunca navega quando
- * `disabled` está ativo.
+ * Botão de ação padrão do dashboard. Renderiza um `next/link` (navegação
+ * client-side, sem recarregar a página) quando `href` é informado, ou um
+ * `<button>` caso contrário. Nunca navega quando `disabled` está ativo.
  */
 export function HextechButton({
   children,
@@ -36,7 +37,7 @@ export function HextechButton({
 
   if (href && !disabled) {
     return (
-      <a
+      <Link
         href={href}
         onClick={onClick}
         data-testid="hextech-button"
@@ -44,7 +45,7 @@ export function HextechButton({
         className={classes}
       >
         {children}
-      </a>
+      </Link>
     );
   }
 
