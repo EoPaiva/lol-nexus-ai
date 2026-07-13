@@ -26,6 +26,51 @@ if (!window.matchMedia) {
   window.matchMedia = (query: string): MediaQueryList => new MockMediaQueryList(query);
 }
 
+// jsdom does not implement IntersectionObserver either. `RadialGauge` (Task
+// 9) uses framer-motion's `whileInView`/`viewport={{ once: true }}`, which
+// constructs a real `IntersectionObserver` on mount — without this stand-in,
+// mounting the component would throw a ReferenceError in every test. The
+// mock reports every observed element as immediately intersecting (via a
+// microtask, mirroring the real API's asynchronous callback timing), so
+// `whileInView` animations fire shortly after mount instead of waiting on a
+// real scroll/layout that jsdom cannot produce.
+if (!window.IntersectionObserver) {
+  class MockIntersectionObserver implements IntersectionObserver {
+    readonly root: Element | Document | null = null;
+    readonly rootMargin: string = '';
+    readonly thresholds: ReadonlyArray<number> = [];
+    private readonly callback: IntersectionObserverCallback;
+
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback;
+    }
+
+    observe(target: Element): void {
+      queueMicrotask(() => {
+        const entry: IntersectionObserverEntry = {
+          target,
+          isIntersecting: true,
+          intersectionRatio: 1,
+          boundingClientRect: target.getBoundingClientRect(),
+          intersectionRect: target.getBoundingClientRect(),
+          rootBounds: null,
+          time: Date.now(),
+        };
+        this.callback([entry], this);
+      });
+    }
+
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  }
+
+  window.IntersectionObserver = MockIntersectionObserver;
+  global.IntersectionObserver = MockIntersectionObserver;
+}
+
 // Mock localStorage if not available
 if (!global.localStorage) {
   const localStorageStore: Record<string, string> = {};
