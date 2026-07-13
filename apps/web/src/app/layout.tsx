@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
 import "./globals.css";
 
+import { AccountProvider } from "@/lib/account-context";
+
 const cinzel = Cinzel({
   subsets: ["latin"],
   variable: "--font-cinzel",
@@ -25,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${cinzel.variable} ${inter.variable}`}>
       <body className="bg-abyss text-parchment">
-        {children}
+        <AccountProvider>{children}</AccountProvider>
       </body>
     </html>
   );
