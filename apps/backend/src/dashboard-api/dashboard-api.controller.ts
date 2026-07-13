@@ -62,7 +62,7 @@ export class DashboardApiController {
       page,
       pageSize,
       queueId,
-      result: result as 'win' | 'loss' | undefined,
+      result,
       champion,
     };
 
