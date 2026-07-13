@@ -184,7 +184,24 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-/** Paginação Hextech (‹ 1 2 3 ›): botões numerados + setas, página atual desabilitada para destacá-la. */
+// `HextechButton` não expõe uma prop de "variante ativa" (nem aceita
+// `className` custom para simular uma), então a página atual é renderizada
+// como um `<button>` cru com estilo preenchido — mesmo padrão "ativo vs.
+// inativo" já usado pelos pills de resultado em `FilterBar`
+// (`RESULT_TONE_ACTIVE_CLASS`/`RESULT_TONE_INACTIVE_CLASS`). Isso evita usar
+// o atributo HTML `disabled` (que em `HextechButton` carrega `opacity-40` —
+// o oposto de "destacada" — e é anunciado por leitores de tela como
+// indisponível) só para marcar "esta é a página atual".
+const PAGE_NUMBER_BASE_CLASS =
+  'clip-hex inline-flex items-center justify-center border px-6 py-2 font-display text-sm uppercase tracking-[0.15em] transition-colors duration-200';
+const PAGE_NUMBER_ACTIVE_CLASS = 'cursor-default border-hextech-gold bg-hextech-gold text-abyss';
+
+/**
+ * Paginação Hextech (‹ 1 2 3 ›): botões numerados + setas. A página atual é
+ * destacada com fundo preenchido e `aria-current="page"` (não `disabled` —
+ * ver comentário acima). Ela não tem `onClick`: já está na página exibida,
+ * então não há navegação a disparar.
+ */
 function Pagination({ page, pageSize, total, onPageChange }: PaginationProps): ReactElement {
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
@@ -194,16 +211,22 @@ function Pagination({ page, pageSize, total, onPageChange }: PaginationProps): R
       <HextechButton tone="gold" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
         ‹
       </HextechButton>
-      {pages.map((pageNumber) => (
-        <HextechButton
-          key={pageNumber}
-          tone="gold"
-          disabled={pageNumber === page}
-          onClick={() => onPageChange(pageNumber)}
-        >
-          {pageNumber}
-        </HextechButton>
-      ))}
+      {pages.map((pageNumber) =>
+        pageNumber === page ? (
+          <button
+            key={pageNumber}
+            type="button"
+            aria-current="page"
+            className={[PAGE_NUMBER_BASE_CLASS, PAGE_NUMBER_ACTIVE_CLASS].join(' ')}
+          >
+            {pageNumber}
+          </button>
+        ) : (
+          <HextechButton key={pageNumber} tone="gold" onClick={() => onPageChange(pageNumber)}>
+            {pageNumber}
+          </HextechButton>
+        )
+      )}
       <HextechButton
         tone="gold"
         disabled={page >= pageCount}

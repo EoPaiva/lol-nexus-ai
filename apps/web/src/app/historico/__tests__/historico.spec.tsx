@@ -249,6 +249,32 @@ describe('HistoricoClient', () => {
     });
   });
 
+  it('marks the active pagination page with aria-current instead of disabling it', async () => {
+    mockFetchMatches.mockResolvedValueOnce(PAGE_1);
+
+    renderHistorico();
+
+    await waitFor(() => {
+      expect(screen.getByText('Katarina')).toBeInTheDocument();
+    });
+
+    // PAGE_1.total (23) with pageSize 10 => pageCount 3, page 1 is active.
+    const activePageButton = screen.getByRole('button', { name: '1' });
+    expect(activePageButton).toHaveAttribute('aria-current', 'page');
+    // The active page must not use the `disabled` attribute: HextechButton
+    // renders `disabled` buttons at 40% opacity (meant for "unavailable",
+    // e.g. the ‹/› arrows at the first/last page), which would make the
+    // *current* page look faded instead of highlighted, and screen readers
+    // announce `disabled` elements as unavailable rather than "current page".
+    expect(activePageButton).not.toBeDisabled();
+    expect(activePageButton).not.toHaveAttribute('disabled');
+
+    // Non-active page buttons stay plain, clickable HextechButtons.
+    const otherPageButton = screen.getByRole('button', { name: '2' });
+    expect(otherPageButton).not.toHaveAttribute('aria-current');
+    expect(otherPageButton).not.toBeDisabled();
+  });
+
   it('shows the themed empty state when there are no matches', async () => {
     mockFetchMatches.mockResolvedValueOnce(EMPTY_PAGE);
 
