@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import { AccountLinkingService } from '../../account-linking/account-linking.service';
 import { RiotAccountAlreadyLinkedError } from '../../account-linking/riot-account-already-linked.error';
+import { LoggerService } from '../../logger/logger.service';
 import { RiotApiError } from '../../riot/riot-api.error';
 import { RiotCircuitOpenError } from '../../riot/riot-circuit-breaker.service';
 import { RIOT_PLATFORM_REGIONS, RiotPlatformRegion } from '../../riot/riot-region';
@@ -13,6 +14,7 @@ export class VincularCommand implements SlashCommand {
   constructor(
     private readonly accountLinking: AccountLinkingService,
     private readonly embeds: EmbedFactory,
+    private readonly logger: LoggerService,
   ) {}
 
   readonly definition = new SlashCommandBuilder()
@@ -44,6 +46,9 @@ export class VincularCommand implements SlashCommand {
       );
       await interaction.editReply({ embeds: [embed] });
     } catch (err) {
+      this.logger.error('Falha ao vincular conta Riot', 'VincularCommand', {
+        error: err instanceof Error ? err.message : String(err),
+      });
       const embed = this.embeds.error('Não foi possível vincular', this.friendlyMessage(err));
       await interaction.editReply({ embeds: [embed] });
     }
