@@ -22,16 +22,36 @@ import {
 } from '../damage-distribution-bars';
 import { TeamfightStrip, teamfightX, formatClock } from '../teamfight-strip';
 
-// Same jsdom-vs-matchMedia situation as the other stat components: none of
-// these charts probe `prefers-reduced-motion` off the bat except through the
-// shared vitest.setup.ts mock (permanent `matches: false`), so no per-test
-// override is needed here — the animated branches just don't get exercised
-// by these render tests, which instead lock down the pure helpers with exact
-// fixtures.
+// GoldCurveChart and DamageDistributionBars both probe `window.matchMedia
+// ('(prefers-reduced-motion: reduce)')` on mount to decide whether to
+// animate (same situation as the stat components in
+// `stats/__tests__/stats.spec.tsx`). `vitest.setup.ts` installs a permanent
+// `matches: false` stand-in (jsdom has no real implementation), so tests
+// that need to exercise the reduced-motion branch temporarily swap in a
+// custom mock and restore the original afterward. TeamfightStrip has no
+// such branch (it's plain SVG with no framer-motion import), so it doesn't
+// need this.
+function createMatchMediaMock(matches: boolean): (query: string) => MediaQueryList {
+  return (query: string): MediaQueryList => ({
+    matches,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  });
+}
+
 const originalMatchMedia = window.matchMedia;
 afterEach(() => {
   window.matchMedia = originalMatchMedia;
 });
+
+function mockReducedMotion(matches: boolean): void {
+  window.matchMedia = createMatchMediaMock(matches);
+}
 
 describe('goldCurveX / goldCurveY', () => {
   it('scales a timestamp linearly between minTimestamp and maxTimestamp', () => {
@@ -233,6 +253,29 @@ describe('GoldCurveChart (render)', () => {
     const svg = screen.getByRole('img', { name: 'Curva de ouro ao longo da partida' });
     expect(svg).toHaveAttribute('height', '300');
   });
+
+  it('renders the gold line already complete, without the animated pathLength wrapper, under prefers-reduced-motion', () => {
+    mockReducedMotion(true);
+
+    const curve = [
+      { timestamp: 0, totalGold: 0 },
+      { timestamp: 60000, totalGold: 500 },
+      { timestamp: 120000, totalGold: 900 },
+    ];
+    render(<GoldCurveChart curve={curve} />);
+
+    const line = screen.getByTestId('gold-curve-line');
+    // The static branch is a plain <path> with just `d`. The animated
+    // branch is a `motion.path` driven by `pathLength` 0->1, which
+    // framer-motion materializes as `pathLength`/`stroke-dasharray`/
+    // `stroke-dashoffset` attributes on the element (verified by inspecting
+    // the animated branch's rendered output) — so their absence here proves
+    // the line was rendered fully drawn, without the animated wrapper.
+    expect(line.hasAttribute('pathLength')).toBe(false);
+    expect(line.hasAttribute('stroke-dasharray')).toBe(false);
+    expect(line.hasAttribute('stroke-dashoffset')).toBe(false);
+    expect(line.getAttribute('d')).toMatch(/^M/);
+  });
 });
 
 describe('computeDamagePercentages', () => {
@@ -294,6 +337,21 @@ describe('DamageDistributionBars (render)', () => {
     expect(screen.getByTestId('damage-bar-pct-physical')).toHaveTextContent('60%');
     expect(screen.getByTestId('damage-bar-pct-magic')).toHaveTextContent('30%');
     expect(screen.getByTestId('damage-bar-pct-true')).toHaveTextContent('10%');
+  });
+
+  it('applies the final width of each bar immediately (no 0% start), under prefers-reduced-motion', () => {
+    mockReducedMotion(true);
+
+    render(<DamageDistributionBars distribution={{ physical: 600, magic: 300, true: 100 }} />);
+
+    // The animated branch is a `motion.div` with `initial={{ width: '0%' }}`
+    // — under jsdom (no rAF loop advancing the animation), that would leave
+    // `style.width` frozen at `'0%'` right after render. The static branch
+    // sets `style.width` to the final percentage directly, so reading it
+    // synchronously (no `waitFor`) is enough to distinguish the two.
+    expect(screen.getByTestId('damage-bar-physical').style.width).toBe('60%');
+    expect(screen.getByTestId('damage-bar-magic').style.width).toBe('30%');
+    expect(screen.getByTestId('damage-bar-true').style.width).toBe('10%');
   });
 });
 
