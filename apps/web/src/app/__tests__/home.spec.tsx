@@ -184,7 +184,7 @@ describe('HomeClient', () => {
     expect(detailLink).toHaveAttribute('href', '/partida/NA1_4455667788');
   });
 
-  it('shows the empty state in both the Performance and Consistência frames when performance is null, without rendering RadialGauge/TrendBadge', async () => {
+  it('shows the empty state in both the Performance and Consistência frames when performance is null, without rendering RadialGauge/TrendBadge, and labels each frame so they are distinguishable', async () => {
     mockFetchSummary.mockResolvedValueOnce({ ...FULL_SUMMARY, performance: null });
 
     renderHome();
@@ -192,6 +192,12 @@ describe('HomeClient', () => {
     await waitFor(() => {
       expect(screen.getAllByText('Sem dados de performance ainda.')).toHaveLength(2);
     });
+
+    // Both frames show the same empty-state message, so each one must carry
+    // its own fixed label (the RadialGauge internal label isn't rendered in
+    // this state) so a user can tell Performance and Consistência apart.
+    expect(screen.getByText('Performance')).toBeInTheDocument();
+    expect(screen.getByText('Consistência')).toBeInTheDocument();
 
     expect(screen.queryByTestId('radial-gauge')).not.toBeInTheDocument();
     expect(screen.queryByTestId('trend-badge')).not.toBeInTheDocument();

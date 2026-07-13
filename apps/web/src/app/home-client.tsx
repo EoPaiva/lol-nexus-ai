@@ -167,6 +167,19 @@ function HeroSection({ account, summary, onSwitchAccount }: HeroSectionProps): R
   );
 }
 
+// Mesma classe usada pelo label interno do RadialGauge (radial-gauge.tsx),
+// copiada aqui para os estados "sem dado" dos frames de Performance e
+// Consistência: quando o gauge não é renderizado, esse rótulo fixo assume o
+// papel que o label interno do gauge teria, mantendo os dois frames
+// visualmente distinguíveis (finding do reviewer da Task 12).
+function FrameLabel({ children }: { children: string }): ReactElement {
+  return (
+    <span className="text-center text-[0.65rem] uppercase tracking-[0.15em] text-steel">
+      {children}
+    </span>
+  );
+}
+
 function StatsRow({ summary }: { summary: DashboardSummaryDto }): ReactElement {
   const { matchesPlayed, performance } = summary;
 
@@ -189,17 +202,26 @@ function StatsRow({ summary }: { summary: DashboardSummaryDto }): ReactElement {
             />
           </>
         ) : (
-          <p className="text-center text-sm text-steel">{NO_PERFORMANCE_MESSAGE}</p>
+          <>
+            <FrameLabel>Performance</FrameLabel>
+            <p className="text-center text-sm text-steel">{NO_PERFORMANCE_MESSAGE}</p>
+          </>
         )}
       </HextechFrame>
 
       <HextechFrame className="flex flex-col items-center justify-center gap-3 p-6">
         {!performance ? (
-          <p className="text-center text-sm text-steel">{NO_PERFORMANCE_MESSAGE}</p>
+          <>
+            <FrameLabel>Consistência</FrameLabel>
+            <p className="text-center text-sm text-steel">{NO_PERFORMANCE_MESSAGE}</p>
+          </>
         ) : performance.consistency.hasEnoughData && performance.consistency.index !== null ? (
           <RadialGauge value={performance.consistency.index} label="Consistência" />
         ) : (
-          <p className="text-center text-sm text-steel">Dados insuficientes</p>
+          <>
+            <FrameLabel>Consistência</FrameLabel>
+            <p className="text-center text-sm text-steel">Dados insuficientes</p>
+          </>
         )}
       </HextechFrame>
     </div>
