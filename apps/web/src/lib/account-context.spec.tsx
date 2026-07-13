@@ -198,6 +198,52 @@ describe('account-context', () => {
       });
     });
 
+    it('should ignore valid JSON that does not match the StoredAccount shape', async () => {
+      localStorage.setItem('nexus.account', JSON.stringify({ foo: 1 }));
+
+      type CapturedState = ReturnType<typeof useAccount> | null;
+      let capturedState: CapturedState = null;
+
+      function TestComponent() {
+        capturedState = useAccount();
+        return null;
+      }
+
+      render(
+        <AccountProvider>
+          <TestComponent />
+        </AccountProvider>
+      );
+
+      await waitFor(() => {
+        expect(capturedState?.hydrated).toBe(true);
+        expect(capturedState?.account).toBeNull();
+      });
+    });
+
+    it('should ignore an empty object stored in localStorage', async () => {
+      localStorage.setItem('nexus.account', '{}');
+
+      type CapturedState = ReturnType<typeof useAccount> | null;
+      let capturedState: CapturedState = null;
+
+      function TestComponent() {
+        capturedState = useAccount();
+        return null;
+      }
+
+      render(
+        <AccountProvider>
+          <TestComponent />
+        </AccountProvider>
+      );
+
+      await waitFor(() => {
+        expect(capturedState?.hydrated).toBe(true);
+        expect(capturedState?.account).toBeNull();
+      });
+    });
+
     it('should throw error when useAccount is used outside provider', () => {
       function TestComponent() {
         useAccount();

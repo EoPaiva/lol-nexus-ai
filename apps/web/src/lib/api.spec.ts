@@ -155,13 +155,14 @@ describe('api', () => {
 
       expect(result).toEqual(mockMatches);
 
-      const callUrl = mockFetch.mock.calls[0][0];
-      expect(callUrl).toContain('http://localhost:3000/api/dashboard/accounts/acc123/matches');
-      expect(callUrl).toContain('queueId=420');
-      expect(callUrl).toContain('result=win');
-      expect(callUrl).toContain('champion=Katarina');
-      expect(callUrl).toContain('page=0');
-      expect(callUrl).toContain('pageSize=20');
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining('http://localhost:3000/api/dashboard/accounts/acc123/matches')
+      );
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('queueId=420'));
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('result=win'));
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('champion=Katarina'));
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('page=0'));
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('pageSize=20'));
     });
 
     it('should omit undefined query params', async () => {
@@ -183,12 +184,11 @@ describe('api', () => {
         result: 'loss',
       });
 
-      const callUrl = mockFetch.mock.calls[0][0];
-      expect(callUrl).toContain('result=loss');
-      expect(callUrl).not.toContain('queueId=');
-      expect(callUrl).not.toContain('champion=');
-      expect(callUrl).not.toContain('page=');
-      expect(callUrl).not.toContain('pageSize=');
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('result=loss'));
+      expect(mockFetch).toHaveBeenCalledWith(expect.not.stringContaining('queueId='));
+      expect(mockFetch).toHaveBeenCalledWith(expect.not.stringContaining('champion='));
+      expect(mockFetch).toHaveBeenCalledWith(expect.not.stringContaining('page='));
+      expect(mockFetch).toHaveBeenCalledWith(expect.not.stringContaining('pageSize='));
     });
 
     it('should handle empty params', async () => {
@@ -208,8 +208,9 @@ describe('api', () => {
 
       await fetchMatches('acc123', {});
 
-      const callUrl = mockFetch.mock.calls[0][0];
-      expect(callUrl).toBe('http://localhost:3000/api/dashboard/accounts/acc123/matches');
+      expect(mockFetch).toHaveBeenCalledWith(
+        'http://localhost:3000/api/dashboard/accounts/acc123/matches'
+      );
     });
 
     it('should throw ApiError on non-2xx response', async () => {
@@ -262,9 +263,10 @@ describe('api', () => {
 
       expect(result).toEqual(mockDetail);
 
-      const callUrl = mockFetch.mock.calls[0][0];
-      expect(callUrl).toContain('http://localhost:3000/api/dashboard/matches/match123');
-      expect(callUrl).toContain('riotAccountId=acc123');
+      expect(mockFetch).toHaveBeenCalledWith(
+        expect.stringContaining('http://localhost:3000/api/dashboard/matches/match123')
+      );
+      expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('riotAccountId=acc123'));
     });
 
     it('should throw ApiError on non-2xx response', async () => {

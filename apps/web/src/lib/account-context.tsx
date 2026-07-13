@@ -26,6 +26,19 @@ interface AccountContextType {
   clear: () => void;
 }
 
+function isStoredAccount(value: unknown): value is StoredAccount {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.gameName === 'string' &&
+    typeof candidate.tagLine === 'string' &&
+    typeof candidate.region === 'string'
+  );
+}
+
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
 
 export function AccountProvider({ children }: { children: ReactNode }): JSX.Element {
@@ -37,7 +50,11 @@ export function AccountProvider({ children }: { children: ReactNode }): JSX.Elem
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       try {
-        setAccount(JSON.parse(stored));
+        const parsed: unknown = JSON.parse(stored);
+        if (isStoredAccount(parsed)) {
+          setAccount(parsed);
+        }
+        // else: silently ignore malformed stored value (same effect as today's catch-all)
       } catch {
         // Invalid JSON, ignore
       }
