@@ -155,6 +155,54 @@ Para inspecionar todos os engines rodando sobre uma partida real (com e sem time
 disponível):
 `pnpm verify:analysis <matchId> <riotAccountId>`.
 
+## Dashboard Web
+
+A partir da Fase 3B, o dashboard web dá aos jogadores uma interface própria (fora do
+Discord) para explorar o histórico de partidas e os engines de análise da Fase 3A, com
+o mesmo tema visual "Hextech/Katarina" dos embeds do bot: fonte Cinzel para títulos,
+paleta dourado/carmesim/aço sobre fundo escuro, animações via framer-motion e splash
+arts da Katarina buscadas do Data Dragon.
+
+Stack: Next.js 15 (App Router) + React 19 + TypeScript (estrito) + Tailwind CSS 4 +
+framer-motion, testado com Vitest + Testing Library.
+
+Para rodar em paralelo ao backend (portas 3000 e 3001):
+
+```bash
+pnpm --filter @lol-nexus/backend start:dev
+pnpm --filter @lol-nexus/web dev
+```
+
+Ainda não há OAuth real — autenticação de verdade fica fora do escopo desta fase. A
+tela `/login` busca as contas Riot já vinculadas via `/vincular` no Discord
+(`GET /api/dashboard/accounts`) e deixa o jogador escolher qual delas assume no
+dashboard; a escolha é persistida em `localStorage` e reaproveitada pelas páginas
+seguintes.
+
+Quatro páginas:
+
+- `/login` — lista de contas vinculadas, ponto de entrada.
+- `/` — home: hero com splash art da Katarina, estatísticas recentes, última partida e
+  ranked atual.
+- `/historico` — histórico de partidas com filtros, paginação e match cards animados.
+- `/partida/[matchId]` — detalhe de uma partida: timeline, gráficos dos engines de
+  análise (Fase 3A) e o botão de coach IA.
+
+Quatro rotas do backend consumidas, todas sob `api/dashboard`:
+
+- `GET /accounts`
+- `GET /accounts/:id/summary`
+- `GET /accounts/:id/matches`
+- `GET /matches/:matchId`
+
+Testes:
+
+```bash
+pnpm --filter @lol-nexus/web test     # Vitest + Testing Library
+pnpm --filter @lol-nexus/web lint
+pnpm --filter @lol-nexus/web build
+```
+
 ## Documentação
 
 - `docs/LoL-Nexus-AI-Documento-01-Product-Vision.md` — visão de produto
