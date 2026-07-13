@@ -62,15 +62,42 @@ describe("format", () => {
       expect(formatRelativeDate(oldDate.toISOString(), today)).toBe("12/06/2024");
     });
 
-    it("should handle 30 days boundary", () => {
+    it("should return 'há 29 dias' just inside the 30-day window", () => {
+      const twentyNineDaysAgo = new Date("2024-06-13T10:00:00Z");
+      expect(formatRelativeDate(twentyNineDaysAgo.toISOString(), today)).toBe(
+        "há 29 dias"
+      );
+    });
+
+    it("should fall through to dd/mm/aaaa exactly at the 30-day boundary", () => {
       const thirtyDaysAgo = new Date("2024-06-12T10:00:00Z");
-      expect(formatRelativeDate(thirtyDaysAgo.toISOString(), today)).toBe("12/06/2024");
+      expect(formatRelativeDate(thirtyDaysAgo.toISOString(), today)).toBe(
+        "12/06/2024"
+      );
+    });
+
+    it("should classify by UTC calendar day regardless of local timezone", () => {
+      // These two timestamps are only 1 hour apart but fall on different
+      // UTC calendar days. Under the old local-timezone getters, a
+      // negative UTC offset (e.g. UTC-8) could shift both onto the same
+      // local calendar day, incorrectly returning "hoje" instead of
+      // "ontem". UTC-based bucketing must return "ontem" deterministically,
+      // independent of the machine's local timezone.
+      const lateNightUtc = new Date("2024-07-11T23:30:00Z");
+      const earlyMorningNextDayUtc = new Date("2024-07-12T00:30:00Z");
+      expect(
+        formatRelativeDate(lateNightUtc.toISOString(), earlyMorningNextDayUtc)
+      ).toBe("ontem");
     });
 
     it("should use current date when now is not provided", () => {
-      const today_var = new Date();
-      const sameDay = new Date(today_var.getFullYear(), today_var.getMonth(), today_var.getDate());
-      expect(formatRelativeDate(sameDay.toISOString())).toBe("hoje");
+      // Use the real current instant directly. Reconstructing "today" from
+      // local calendar getters (the old approach) is exactly the
+      // timezone-fragile pattern this function no longer uses: late in the
+      // local day, local-midnight can already fall on a different UTC
+      // calendar day than the actual current moment.
+      const rightNow = new Date();
+      expect(formatRelativeDate(rightNow.toISOString())).toBe("hoje");
     });
   });
 

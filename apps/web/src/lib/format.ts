@@ -32,11 +32,13 @@ export function formatRelativeDate(iso: string, now?: Date): string {
   const date = new Date(iso);
   const today = now ? new Date(now) : new Date();
 
-  // Normalize to start of day for comparison
-  const dateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  // Normalize to start of day (UTC) for comparison, so the day-bucket
+  // boundary is anchored to UTC midnight rather than the process's
+  // local timezone.
+  const dateStart = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  const todayStart = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
 
-  const diffTime = todayStart.getTime() - dateStart.getTime();
+  const diffTime = todayStart - dateStart;
   const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
   if (diffDays === 0) {
@@ -52,9 +54,9 @@ export function formatRelativeDate(iso: string, now?: Date): string {
   }
 
   // Format as dd/mm/yyyy for dates outside the range
-  const day = date.getDate().toString().padStart(2, "0");
-  const month = (date.getMonth() + 1).toString().padStart(2, "0");
-  const year = date.getFullYear();
+  const day = date.getUTCDate().toString().padStart(2, "0");
+  const month = (date.getUTCMonth() + 1).toString().padStart(2, "0");
+  const year = date.getUTCFullYear();
   return `${day}/${month}/${year}`;
 }
 
