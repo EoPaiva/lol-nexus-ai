@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import type { RiotAccount } from '@prisma/client';
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import type { PostGameReportDto } from '../../post-game-report/post-game-report.dto';
 import type { ComparisonResult } from '../../statistics/historical-comparison.service';
 import type { CoachAnalysisDto } from '../../ai-coach/coach-analysis.dto';
+import type { PlayerProfileDto } from '../../profile/profile-engine';
+import type { PerformanceTrend } from '../../profile/trend-engine';
 import { buildCoachAnalysisCustomId } from '../coach-analysis-button.util';
 
 export enum EmbedTone {
@@ -123,6 +126,72 @@ export class EmbedFactory {
     );
 
     return embed;
+  }
+
+  playerProfile(riotAccount: RiotAccount, profile: PlayerProfileDto): EmbedBuilder {
+    const embed = this.base(EmbedTone.Info)
+      .setTitle('📊 Perfil')
+      .setDescription(`${riotAccount.gameName}#${riotAccount.tagLine} (${riotAccount.region})`);
+
+    if (!profile.hasEnoughData || profile.global === null) {
+      embed.addFields({
+        name: 'Dados insuficientes',
+        value: 'Jogue mais partidas para desbloquear seu perfil completo (mínimo 5 partidas rastreadas).',
+      });
+      return embed;
+    }
+
+    const g = profile.global;
+    embed.addFields(
+      {
+        name: '🏆 MMR Estimada',
+        value: `${g.estimatedMmr.toFixed(0)} _(estimativa interna, não é a MMR oficial da Riot)_`,
+      },
+      { name: '📈 Winrate', value: `${g.winratePct.toFixed(0)}% (${g.matchesPlayed} partidas)`, inline: true },
+      {
+        name: '🎯 Consistência',
+        value: g.consistency.hasEnoughData ? `${(g.consistency.index ?? 0).toFixed(0)}/100` : 'Dados insuficientes',
+        inline: true,
+      },
+      { name: '📊 Tendência', value: this.trendLabel(g.trend.classification), inline: true },
+    );
+
+    if (profile.byChampion.length > 0) {
+      embed.addFields({
+        name: '🧙 Top Campeões',
+        value: profile.byChampion
+          .slice(0, 3)
+          .map((p) => `${p.label}: ${p.winratePct.toFixed(0)}% WR (${p.matchesPlayed}j)`)
+          .join('\n'),
+      });
+    }
+
+    if (profile.byLane.length > 0) {
+      embed.addFields({
+        name: '🛣 Top Lanes',
+        value: profile.byLane
+          .slice(0, 3)
+          .map((p) => `${p.label}: ${p.winratePct.toFixed(0)}% WR (${p.matchesPlayed}j)`)
+          .join('\n'),
+      });
+    }
+
+    return embed;
+  }
+
+  private trendLabel(trend: PerformanceTrend): string {
+    switch (trend) {
+      case 'subindo':
+        return '📈 Subindo';
+      case 'caindo':
+        return '📉 Caindo';
+      case 'estavel':
+        return '➡️ Estável';
+      case 'oscilando':
+        return '〰️ Oscilando';
+      case 'dados_insuficientes':
+        return 'Dados insuficientes';
+    }
   }
 
   private formatComparison(dto: PostGameReportDto, comparison: ComparisonResult): string {

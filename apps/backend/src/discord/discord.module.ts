@@ -3,6 +3,7 @@ import { Client, GatewayIntentBits } from 'discord.js';
 import { AccountLinkingModule } from '../account-linking/account-linking.module';
 import { GuildConfigModule } from '../guild-config/guild-config.module';
 import { AiCoachModule } from '../ai-coach/ai-coach.module';
+import { ProfileModule } from '../profile/profile.module';
 import { CommandDeployerService } from './command-deployer.service';
 import { CommandRegistryService } from './command-registry.service';
 import { ConfigurarCanalCommand } from './commands/configurar-canal.command';
@@ -17,7 +18,7 @@ import { CoachAnalysisButtonHandler } from './interactions/coach-analysis-button
 import { EmbedFactory } from './ui/embed-factory';
 
 @Module({
-  imports: [AccountLinkingModule, GuildConfigModule, AiCoachModule],
+  imports: [AccountLinkingModule, GuildConfigModule, AiCoachModule, ProfileModule],
   providers: [
     {
       provide: DISCORD_CLIENT,
