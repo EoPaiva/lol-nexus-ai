@@ -44,8 +44,12 @@ export function buildPlayerProfile(entriesDesc: MatchHistoryEntry[]): PlayerProf
     (e) => e.championId,
     (_key, group) => group[0].championName,
   );
+  // A Riot API retorna lane='' para ARAM/custom antigos, mas 'Invalid' para
+  // participantes de Arena (queueId 1750) - confirmado via verificacao ao vivo
+  // (Task 10) contra dados reais, nao coberto pelos fixtures sinteticos da Task 7.
+  // Ambos os valores indicam "sem lane classica" e devem ficar fora do byLane.
   const byLane = groupAndBuild(
-    chronological.filter((e) => e.lane !== ''),
+    chronological.filter((e) => e.lane !== '' && e.lane !== 'Invalid'),
     (e) => e.lane,
     (key) => key,
   );

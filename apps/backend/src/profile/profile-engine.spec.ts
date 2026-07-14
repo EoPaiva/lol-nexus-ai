@@ -131,6 +131,34 @@ describe('ProfileEngine', () => {
       expect(result.byLane[0].label).toBe('JUNGLE');
       expect(result.byLane[0].matchesPlayed).toBe(3);
     });
+
+    it('deve excluir partidas de Arena (lane="Invalid", valor real da Riot API) da byLane, mas conta-las no global', () => {
+      // Regressao: descoberta via verificacao ao vivo da Task 10 contra dados reais.
+      // A Riot API nao retorna lane='' para Arena (queueId 1750) como os fixtures
+      // sinteticos da Task 7 assumiam -- retorna literalmente a string 'Invalid'.
+      const laned: MatchHistoryEntry[] = [
+        createMatch({ lane: 'MIDDLE', kills: 6, deaths: 2, assists: 5 }),
+        createMatch({ lane: 'MIDDLE', kills: 4, deaths: 4, assists: 7 }),
+        createMatch({ lane: 'MIDDLE', kills: 8, deaths: 1, assists: 3 }),
+      ];
+      const arena: MatchHistoryEntry[] = [
+        createMatch({ lane: 'Invalid', queueId: 1750, kills: 10, deaths: 3, assists: 8 }),
+        createMatch({ lane: 'Invalid', queueId: 1750, kills: 5, deaths: 6, assists: 9 }),
+        createMatch({ lane: 'Invalid', queueId: 1750, kills: 7, deaths: 2, assists: 6 }),
+        createMatch({ lane: 'Invalid', queueId: 1750, kills: 3, deaths: 8, assists: 4 }),
+      ];
+
+      const entries = [...laned, ...arena];
+      const result = buildPlayerProfile(entries);
+
+      expect(result.hasEnoughData).toBe(true);
+      expect(result.global?.matchesPlayed).toBe(7);
+
+      expect(result.byLane).toHaveLength(1);
+      expect(result.byLane[0].label).toBe('MIDDLE');
+      expect(result.byLane[0].matchesPlayed).toBe(3);
+      expect(result.byLane.some((d) => d.label === 'Invalid')).toBe(false);
+    });
   });
 
   describe('Multiplas filas — rotulos e ordenacao', () => {
