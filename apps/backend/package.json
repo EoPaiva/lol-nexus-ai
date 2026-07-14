@@ -13,7 +13,8 @@
     "verify:riot": "ts-node scripts/verify-riot-gateway.ts",
     "verify:sync": "ts-node scripts/verify-riot-sync.ts",
     "verify:report": "ts-node scripts/verify-post-game-report.ts",
-    "verify:analysis": "ts-node scripts/verify-analysis-engines.ts"
+    "verify:analysis": "ts-node scripts/verify-analysis-engines.ts",
+    "verify:profile": "ts-node scripts/verify-profile.ts"
   },
   "dependencies": {
     "@google/genai": "^2.10.0",

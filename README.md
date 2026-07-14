@@ -155,6 +155,44 @@ Para inspecionar todos os engines rodando sobre uma partida real (com e sem time
 disponível):
 `pnpm verify:analysis <matchId> <riotAccountId>`.
 
+## Estimated MMR & Profile Engine
+
+A partir da Fase 4B, `/perfil` deixa de mostrar só a conta vinculada e passa a agregar
+o histórico de partidas (últimas 200) em um perfil de desempenho, quebrado por
+dimensão: Global, por Campeão, por Lane e por Fila (cada quebra só aparece se tiver
+pelo menos 3 partidas — abaixo disso, as partidas continuam contando no Global, mas não
+formam um grupo próprio).
+
+Para cada dimensão, calcula-se:
+
+- **Performance Score** (Fase 2B/4A) — média das partidas do grupo.
+- **Consistência** — `ConsistencyEngine`, baseado no coeficiente de variação do
+  Performance Score entre partidas (mínimo de 5 partidas para ter dado).
+- **Tendência** — `TrendEngine`, compara a metade mais recente do histórico contra a
+  mais antiga (mínimo de 6 partidas).
+- **MMR Estimada** — `EstimatedMmrEngine`, fórmula heurística própria (baseline 1000,
+  ajustada por Performance Score, winrate, consistência e tendência, clampada em
+  `[0, 3000]`).
+
+**Limitações de escopo, deixadas explícitas no próprio embed:**
+
+- É uma estimativa interna, **não a MMR oficial da Riot** (que é privada e nunca exposta
+  pela API pública) — os pesos da fórmula são heurísticos, não calibrados contra dados
+  reais de matchmaking.
+- Não considera força do time adversário (MMR/elo dos oponentes).
+- Não segmenta por temporada ou patch — o histórico usado é sempre o mais recente
+  disponível, sem corte por data.
+- Não compara com servidor ou amigos — é um número absoluto, sem ranking relativo.
+
+Achado real durante a verificação ao vivo desta fase: a Riot API retorna `lane` como a
+string literal `"Invalid"` para participantes de partidas de Arena (fila 1750), não a
+string vazia usada nos fixtures sintéticos originais — sem o fix, `/perfil` mostraria
+"Invalid" como se fosse uma lane de verdade no campo "Top Lanes". Corrigido e coberto
+por teste de regressão.
+
+Para inspecionar o perfil calculado para uma conta real:
+`pnpm verify:profile <riotAccountId>`.
+
 ## Dashboard Web
 
 A partir da Fase 3B, o dashboard web dá aos jogadores uma interface própria (fora do
